@@ -2,7 +2,6 @@ extends Control
 ## Main menu: the game's entry point. Picks a game mode to start.
 
 @export var free_play_scene: PackedScene
-@export var tower_defense_scene: PackedScene
 ## If set, skips the menu and starts this mode immediately
 ## (handy for testing, or for a build that should launch straight into a mode).
 @export var auto_start_scene: PackedScene
@@ -17,5 +16,5 @@ func _ready():
 		return
 
 	free_play_button.pressed.connect(SceneManager.start_mode.bind(free_play_scene))
-	tower_defense_button.pressed.connect(SceneManager.start_mode.bind(tower_defense_scene))
+	tower_defense_button.pressed.connect(SceneManager.go_to_td_level_select)
 	free_play_button.grab_focus()

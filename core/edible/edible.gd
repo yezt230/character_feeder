@@ -2,11 +2,15 @@ class_name Edible
 extends RigidBody2D
 
 signal eaten
-## Emitted when the animal runs off the screen (only if escape_off_screen).
+## Emitted when the animal reaches its goal and leaves (e.g. the end of a
+## Tower Defense path). Movers trigger this through reach_goal().
 signal escaped
 
+## walk() result flags: which axes of the step were blocked.
+const BLOCKED_X := 1
+const BLOCKED_DEPTH := 2
+
 @onready var edible_frame_controller = $EdibleFrameController
-@onready var running_timer: Timer = $EdibleFrameController/RunningTimer
 @onready var state_label = $StateLabel
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var body_shape: CollisionShape2D = $CollisionShape2D
@@ -35,10 +39,8 @@ enum State {
 @export var near_scale: float = 1.1
 ## Distance from the body's origin down to the animal's feet, at scale 1.
 @export var foot_offset: float = 66.0
-## Max vertical component of a run heading, relative to horizontal (0 = flat).
-@export_range(0.0, 1.0, 0.05) var max_vertical_ratio: float = 0.6
-## Depth movement appears slower on screen than sideways movement.
-@export_range(0.0, 1.0, 0.05) var vertical_speed_factor: float = 0.5
+## On-screen walking speed at scale 1 (farther animals move slower).
+@export var walk_speed: float = 150.0
 
 ## Physics layers that block animals while they walk on the field (e.g. the
 ## predator's body). Falling animals collide with these through normal physics;
@@ -51,13 +53,10 @@ enum State {
 ## How long the grow/shrink to the neutral depth takes when grabbed.
 @export var grab_scale_duration: float = 0.5
 
-const RUN_VELOCITY: float = 150.0
 const DRAG_Z_INDEX: int = 4000
 
 var current_state: State = State.FALLING
 var drag_offset := Vector2.ZERO
-var run_direction: int = 1
-var vertical_direction: float = 0.0
 
 # Feet Y of the spot on the field this animal stands on / will land on.
 var ground_y: float
@@ -68,9 +67,20 @@ var grab_scale: float = 1.0
 
 ## The Playfield this animal lives in. Set by Playfield.spawn_edible().
 var playfield: Playfield
-## Run off the left/right screen edges instead of turning around.
-## Set by Playfield.spawn_edible() from the playfield's configuration.
-var escape_off_screen: bool = false
+
+# --- Spawn configuration: set these before the Edible enters the tree
+# (e.g. in the setup callable passed to Playfield.spawn_edible()). ---
+
+## Ground movement. If left empty, the scene's "Mover" child is used
+## (a WanderMover by default). Setting one replaces that child.
+var mover: EdibleMover
+## Optional enemy data (animal, speed, etc.). Used by Tower Defense.
+var enemy_type: EnemyType
+## Start standing on the ground, with global_position as the feet position,
+## instead of falling in from above.
+var spawn_grounded: bool = false
+## Multiplies walk_speed. Set from enemy_type if there is one.
+var speed_multiplier: float = 1.0
 
 # Original transforms of scaled children, so perspective scaling is relative.
 var base_sprite_scale: Vector2
@@ -93,15 +103,136 @@ func _ready():
 	base_hurtbox_scale = hurtbox.scale
 	base_drag_area_scale = drag_area.scale
 
-	# Pick a random spot on the field to land on.
-	var field := get_field_rect()
-	ground_y = randf_range(field.position.y, field.end.y)
-	apply_depth_scale()
+	_apply_enemy_type()
+	_setup_mover()
 
-	running_timer.timeout.connect(_on_running_timer_timeout)
-	running_timer.stop()
+	if spawn_grounded:
+		# Spawned standing: the spawn position is where the feet go.
+		ground_y = global_position.y
+		current_state = State.RESTING
+	else:
+		# Pick a random spot on the field to land on.
+		var field := get_field_rect()
+		ground_y = randf_range(field.position.y, field.end.y)
+		current_state = State.FALLING
+	apply_depth_scale()
+	if spawn_grounded:
+		set_feet_y(ground_y)
 
 	enter_state(current_state)
+	if spawn_grounded:
+		mover.on_landed()
+
+
+func _apply_enemy_type():
+	if enemy_type == null:
+		return
+	speed_multiplier = enemy_type.speed_multiplier
+	if enemy_type.animal != EnemyType.RANDOM_ANIMAL:
+		edible_frame_controller.set_animal(enemy_type.animal)
+
+
+# Uses the assigned mover if there is one (replacing the scene's default
+# "Mover" child), otherwise the default child, otherwise a new WanderMover.
+func _setup_mover():
+	var default_mover := get_node_or_null("Mover") as EdibleMover
+	if mover == null:
+		mover = default_mover
+	elif default_mover != null and default_mover != mover:
+		remove_child(default_mover)
+		default_mover.queue_free()
+
+	if mover == null:
+		mover = WanderMover.new()
+	if mover.get_parent() == null:
+		mover.name = "Mover"
+		add_child(mover)
+
+	mover.edible = self
+	mover.on_attached()
+
+
+# ----------------------------
+# MOVER API
+# ----------------------------
+# Used by EdibleMover subclasses to drive the animal while it's on the ground.
+
+func is_running() -> bool:
+	return current_state == State.RUNNING
+
+
+## Switches between the RUNNING and RESTING ground states (ignored off the ground).
+func set_running(running: bool):
+	if current_state != State.RESTING and current_state != State.RUNNING:
+		return
+	change_state(State.RUNNING if running else State.RESTING)
+
+
+## Current on-screen walking speed, including perspective.
+func get_walk_speed() -> float:
+	return walk_speed * speed_multiplier * depth_scale
+
+
+func set_facing(direction: int):
+	edible_frame_controller.set_facing_direction(direction)
+
+
+func get_feet_position() -> Vector2:
+	return Vector2(global_position.x, get_feet_y())
+
+
+## Puts the feet exactly at a global point (depth follows the point's Y).
+## No obstacle or field checks: use walk() for free movement.
+func place_feet_at(feet_position: Vector2):
+	global_position.x = feet_position.x
+	ground_y = feet_position.y
+	apply_depth_scale()
+	set_feet_y(ground_y)
+
+
+## Moves by a sideways step and a depth step (change in feet Y), stopping at
+## obstacles, the front/back of the field and the screen edges.
+## Returns BLOCKED_X / BLOCKED_DEPTH flags for whichever parts were blocked.
+func walk(step_x: float, step_depth: float) -> int:
+	var blocked := 0
+	var field := get_field_rect()
+
+	# Obstacles (e.g. the predator's body) block like walls.
+	# If it's already overlapping one, let it walk free instead of jittering.
+	var check_obstacles := not is_blocked_at(global_position)
+
+	if check_obstacles and is_blocked_at(global_position + Vector2(step_x, 0.0)):
+		blocked |= BLOCKED_X
+	else:
+		global_position.x += step_x
+
+	if check_obstacles and is_blocked_at(global_position + Vector2(0.0, step_depth)):
+		blocked |= BLOCKED_DEPTH
+	else:
+		ground_y += step_depth
+
+	# Front/back edges of the field.
+	if (ground_y <= field.position.y and step_depth < 0.0) or (ground_y >= field.end.y and step_depth > 0.0):
+		blocked |= BLOCKED_DEPTH
+	ground_y = clampf(ground_y, field.position.y, field.end.y)
+
+	apply_depth_scale()
+	set_feet_y(ground_y)
+
+	# Left/right edges of the screen.
+	var half_width := sprite.get_rect().size.x * 0.5 * sprite.scale.x
+	var min_x := field.position.x + half_width
+	var max_x := field.end.x - half_width
+	if (global_position.x <= min_x and step_x < 0.0) or (global_position.x >= max_x and step_x > 0.0):
+		blocked |= BLOCKED_X
+	global_position.x = clampf(global_position.x, min_x, max_x)
+
+	return blocked
+
+
+## Leaves the playfield having reached its goal; emits `escaped`.
+func reach_goal():
+	change_state(State.ESCAPED)
 
 
 # ----------------------------
@@ -173,13 +304,6 @@ func change_state(new_state: State):
 	current_state = new_state
 	enter_state(current_state)
 
-	# The timer runs ONLY in ground states.
-	if current_state == State.RESTING or current_state == State.RUNNING:
-		if running_timer.is_stopped():
-			running_timer.start()
-	else:
-		running_timer.stop()
-
 
 func enter_state(state: State):
 	state_label.text = str(state)
@@ -194,9 +318,6 @@ func enter_state(state: State):
 			freeze = true
 			# Field movement drives the scale directly from here on.
 			stop_depth_scale_tween()
-			run_direction = [-1, 1].pick_random()
-			vertical_direction = randf_range(-max_vertical_ratio, max_vertical_ratio)
-			edible_frame_controller.set_facing_direction(run_direction)
 			edible_frame_controller.animal_running()
 
 		State.FALLING:
@@ -216,14 +337,13 @@ func enter_state(state: State):
 			depth_scale_tween.tween_method(set_depth_scale, depth_scale, get_scale_at(ground_y), grab_scale_duration) \
 				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 			edible_frame_controller.animal_dragging()
+			mover.on_grabbed()
 
 		State.EATEN:
-			running_timer.stop()
 			eaten.emit()
 			queue_free()
 
 		State.ESCAPED:
-			running_timer.stop()
 			escaped.emit()
 			queue_free()
 
@@ -271,9 +391,10 @@ func _physics_process(delta):
 	match current_state:
 		State.RESTING:
 			set_feet_y(ground_y)
+			mover.ground_process(delta)
 
 		State.RUNNING:
-			move_on_field(delta)
+			mover.ground_process(delta)
 
 		State.FALLING:
 			slide_off_obstacles()
@@ -282,6 +403,7 @@ func _physics_process(delta):
 			if linear_velocity.y >= 0.0 and get_feet_y() >= ground_y:
 				set_feet_y(ground_y)
 				change_state(State.RESTING)
+				mover.on_landed()
 
 		State.DRAGGING:
 			# Scale the grab offset with the animal so the spot that was clicked
@@ -290,54 +412,6 @@ func _physics_process(delta):
 
 		State.EATEN, State.ESCAPED:
 			pass
-
-
-func move_on_field(delta: float):
-	var field := get_field_rect()
-
-	# Farther animals move slower on screen, for perspective.
-	var speed := RUN_VELOCITY * depth_scale
-	var step_x := run_direction * speed * delta
-	var step_depth := vertical_direction * speed * vertical_speed_factor * delta
-
-	# Obstacles (e.g. the predator's body) turn the animal around, like walls.
-	# If it's already overlapping one, let it walk free instead of jittering.
-	var check_obstacles := not is_blocked_at(global_position)
-
-	if check_obstacles and is_blocked_at(global_position + Vector2(step_x, 0.0)):
-		run_direction = -run_direction
-		edible_frame_controller.set_facing_direction(run_direction)
-	else:
-		global_position.x += step_x
-
-	if check_obstacles and is_blocked_at(global_position + Vector2(0.0, step_depth)):
-		vertical_direction = -vertical_direction
-	else:
-		ground_y += step_depth
-
-	# Turn around at the front/back edges of the field.
-	if ground_y <= field.position.y or ground_y >= field.end.y:
-		ground_y = clampf(ground_y, field.position.y, field.end.y)
-		vertical_direction = -vertical_direction
-
-	apply_depth_scale()
-	set_feet_y(ground_y)
-
-	var half_width := sprite.get_rect().size.x * 0.5 * sprite.scale.x
-
-	# Escaping animals keep going until they're fully off-screen.
-	if escape_off_screen:
-		if global_position.x < field.position.x - half_width or global_position.x > field.end.x + half_width:
-			change_state(State.ESCAPED)
-		return
-
-	# Turn around at the left/right edges of the screen.
-	var min_x := field.position.x + half_width
-	var max_x := field.end.x - half_width
-	if global_position.x <= min_x or global_position.x >= max_x:
-		global_position.x = clampf(global_position.x, min_x, max_x)
-		run_direction = -run_direction
-		edible_frame_controller.set_facing_direction(run_direction)
 
 
 # True if this animal's body shape, moved to the given body position, would
@@ -386,23 +460,6 @@ func slide_off_obstacles():
 
 	if linear_velocity.x * direction < obstacle_slide_speed:
 		linear_velocity.x = direction * obstacle_slide_speed
-
-
-# ----------------------------
-# TIMERS
-# ----------------------------
-
-func _on_running_timer_timeout():
-	if current_state != State.RESTING and current_state != State.RUNNING:
-		return
-
-	if randf() <= 0.5:
-		# Re-enter RUNNING too, so a running animal can pick a new heading.
-		if current_state == State.RUNNING:
-			change_state(State.RESTING)
-		change_state(State.RUNNING)
-	else:
-		change_state(State.RESTING)
 
 
 # ----------------------------

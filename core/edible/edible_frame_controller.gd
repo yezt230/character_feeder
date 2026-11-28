@@ -34,7 +34,15 @@ func choose_frame(frame: int):
 
 
 func choose_animal():
-	current_animal = animals.keys().pick_random()
+	set_animal(animals.keys().pick_random())
+
+
+## Switches to a specific animal ("rabbit", "raccoon", "beaver").
+func set_animal(animal_name: String):
+	if not animals.has(animal_name):
+		push_error("Unknown animal '%s'." % animal_name)
+		return
+	current_animal = animal_name
 	choose_frame(animals[current_animal]["falling"])
 
 

@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://c1kq3kxd1d1yd" path="res://assets/prey_spritesheet.png" id="1_fpjhs"]
 [ext_resource type="Script" uid="uid://broelvwtw4q03" path="res://core/edible/edible.gd" id="1_ycm2a"]
+[ext_resource type="Script" path="res://core/edible/movers/wander_mover.gd" id="4_mover"]
 [ext_resource type="PackedScene" uid="uid://dp1ck8qb8jav7" path="res://core/edible/edible_frame_controller.tscn" id="3_2kcqm"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_yleod"]
@@ -127,6 +128,9 @@ debug_color = Color(0.7176471, 0.42745098, 0.5882353, 0.41960785)
 [node name="EdibleFrameController" parent="." unique_id=365543765 node_paths=PackedStringArray("sprite", "animation_player") instance=ExtResource("3_2kcqm")]
 sprite = NodePath("../Sprite2D")
 animation_player = NodePath("../AnimalAnimationPlayer")
+
+[node name="Mover" type="Node" parent="." unique_id=1675520931]
+script = ExtResource("4_mover")
 
 [node name="AnimalAnimationPlayer" type="AnimationPlayer" parent="." unique_id=550386280]
 libraries/ = SubResource("AnimationLibrary_1yvyh")

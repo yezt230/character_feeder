@@ -7,6 +7,7 @@ extends Node2D
 
 signal edible_spawned(edible: Edible)
 signal edible_eaten(edible: Edible)
+## An edible reached its goal and left (e.g. the end of a Tower Defense path).
 signal edible_escaped(edible: Edible)
 
 # ----------------------------
@@ -27,10 +28,6 @@ signal edible_escaped(edible: Edible)
 ## Fraction of the screen height (from the bottom) that animals can walk in.
 @export_range(0.05, 1.0, 0.01) var field_height_fraction: float = 0.3
 
-## When true, running animals leave the screen at the left/right edges instead
-## of turning around, and edible_escaped is emitted.
-@export var edibles_escape_off_screen: bool = false
-
 ## Flower placement as fractions of the visible screen (0 = left/top, 1 = right/bottom).
 ## Flowers spawn in one of two horizontal bands, leaving the centre clear for the seat.
 @export var left_band := Vector2(0.0, 0.35)
@@ -47,6 +44,9 @@ signal edible_escaped(edible: Edible)
 # beneath the predator and its growing belly.
 @onready var background : Node2D = $Background
 @onready var flower_layer : Node2D = $FlowerLayer
+# Mode-specific world content (e.g. a Tower Defense level) goes here: above the
+# background and flowers, below the seat, predator and animals.
+@onready var level_layer : Node2D = $LevelLayer
 @onready var seat_sprite : Sprite2D = $SeatSprite
 @onready var predator : Predator = $Predator
 @onready var edible_layer : Node2D = $EdibleLayer
@@ -64,12 +64,15 @@ func _ready():
 # ----------------------------
 
 ## Spawns an edible at a global position and wires it into the playfield.
-## All modes should spawn animals through here.
-func spawn_edible(edible_scene: PackedScene, spawn_position: Vector2) -> Edible:
+## All modes should spawn animals through here. `setup` (optional) is called
+## with the new Edible before it enters the tree, to configure it (mover,
+## enemy_type, spawn_grounded, ...).
+func spawn_edible(edible_scene: PackedScene, spawn_position: Vector2, setup := Callable()) -> Edible:
 	var edible : Edible = edible_scene.instantiate()
 	edible.playfield = self
-	edible.escape_off_screen = edibles_escape_off_screen
 	edible.global_position = spawn_position
+	if setup.is_valid():
+		setup.call(edible)
 	edible.eaten.connect(_on_edible_eaten.bind(edible))
 	edible.escaped.connect(_on_edible_escaped.bind(edible))
 	edible_layer.add_child(edible)
@@ -83,6 +86,22 @@ func get_edibles() -> Array[Edible]:
 		if child is Edible and not child.is_queued_for_deletion():
 			result.append(child)
 	return result
+
+
+## Adds mode-specific world content (e.g. a Tower Defense level scene).
+func add_level(level: Node2D):
+	level_layer.add_child(level)
+
+
+## Moves the predator, its seat and the cover together so the predator's origin
+## ends up at a global position, then redoes depth sorting.
+func move_predator_to(target_position: Vector2):
+	var offset := target_position - predator.global_position
+	predator.global_position += offset
+	seat_sprite.global_position += offset
+	if is_instance_valid(cover):
+		cover.global_position += offset
+	apply_depth_sorting()
 
 
 func clear_edibles():
@@ -127,7 +146,8 @@ func apply_depth_sorting():
 	seat_sprite.z_index = depth_z
 	predator.z_index = depth_z
 	predator.depth_line_y = depth_z
-	cover.z_index = depth_z
+	if is_instance_valid(cover):
+		cover.z_index = depth_z
 
 
 func spawn_flowers():

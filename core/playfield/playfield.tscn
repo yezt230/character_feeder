@@ -42,6 +42,8 @@ metadata/_edit_use_anchors_ = true
 
 [node name="FlowerLayer" type="Node2D" parent="." unique_id=1841900403]
 
+[node name="LevelLayer" type="Node2D" parent="." unique_id=1349902857]
+
 [node name="SeatSprite" type="Sprite2D" parent="." unique_id=2062301053]
 position = Vector2(570, 518)
 scale = Vector2(0.9, 0.9)

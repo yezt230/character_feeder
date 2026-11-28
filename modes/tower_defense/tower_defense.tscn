@@ -12,12 +12,11 @@
 script = ExtResource("1_mode")
 
 [node name="Playfield" parent="." unique_id=1530419876 instance=ExtResource("2_field")]
-edibles_escape_off_screen = true
 
 [node name="WaveSpawner" type="Node" parent="." unique_id=1402981734 node_paths=PackedStringArray("playfield")]
 script = ExtResource("3_waves")
 playfield = NodePath("../Playfield")
-edible_scene = ExtResource("4_edible")
+default_edible_scene = ExtResource("4_edible")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1847716205]
 
@@ -42,6 +41,15 @@ mouse_filter = 2
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
+
+[node name="LevelLabel" type="Label" parent="HUD/MarginContainer/HBoxContainer/StatsVBoxContainer" unique_id=1704418823]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.15, 0.15, 0.15, 1)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 32
+text = "Level"
 
 [node name="WaveLabel" type="Label" parent="HUD/MarginContainer/HBoxContainer/StatsVBoxContainer" unique_id=1366051782]
 unique_name_in_owner = true
@@ -68,7 +76,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.15, 0.15, 0.15, 1)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 28
-text = "Eaten: 0"
+text = "Score: 0"
 
 [node name="RightVBoxContainer" type="VBoxContainer" parent="HUD/MarginContainer/HBoxContainer" unique_id=1559027431]
 layout_mode = 2
@@ -142,6 +150,12 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "Retry"
 
+[node name="LevelsButton" type="Button" parent="HUD/EndPanel/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1158893412]
+custom_minimum_size = Vector2(110, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Levels"
+
 [node name="MenuButton" type="Button" parent="HUD/EndPanel/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1543286611]
 custom_minimum_size = Vector2(110, 44)
 layout_mode = 2
@@ -150,3 +164,4 @@ text = "Menu"
 
 [connection signal="pressed" from="HUD/EndPanel/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/RetryButton" to="." method="restart"]
 [connection signal="pressed" from="HUD/EndPanel/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/MenuButton" to="." method="back_to_menu"]
+[connection signal="pressed" from="HUD/EndPanel/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/LevelsButton" to="." method="back_to_level_select"]
