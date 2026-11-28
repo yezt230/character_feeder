@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bv5gyjrg77sfi"]
 
 [ext_resource type="Script" uid="uid://b1p87yjgw6myc" path="res://core/playfield/playfield.gd" id="1_play"]
 [ext_resource type="Texture2D" uid="uid://co1p3dt412ug5" path="res://assets/bg.png" id="2_bg"]
@@ -49,6 +49,7 @@ texture = ExtResource("4_seat")
 
 [node name="Predator" parent="." unique_id=493401095 node_paths=PackedStringArray("cover") instance=ExtResource("5_pred")]
 position = Vector2(579, 438)
+scale = Vector2(0.8, 0.8)
 cover = NodePath("../Cover")
 
 [node name="Walls" type="StaticBody2D" parent="." unique_id=1041349482 groups=["floor"]]
