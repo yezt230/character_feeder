@@ -1,15 +1,17 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://br2ctr26g7no5"]
 
-[ext_resource type="Script" path="res://modes/tower_defense/tower_defense.gd" id="1_mode"]
-[ext_resource type="PackedScene" path="res://core/playfield/playfield.tscn" id="2_field"]
-[ext_resource type="Script" path="res://modes/tower_defense/wave_spawner.gd" id="3_waves"]
+[ext_resource type="Script" uid="uid://bc0bxn7l62gc5" path="res://modes/tower_defense/tower_defense.gd" id="1_mode"]
+[ext_resource type="PackedScene" uid="uid://bv5gyjrg77sfi" path="res://core/playfield/playfield.tscn" id="2_field"]
+[ext_resource type="Script" uid="uid://dg02d6osg5e6v" path="res://modes/tower_defense/wave_spawner.gd" id="3_waves"]
 [ext_resource type="PackedScene" uid="uid://bwr6mdlsu24tp" path="res://core/edible/edible.tscn" id="4_edible"]
 [ext_resource type="Theme" uid="uid://bfujsoaj35gw8" path="res://ui/hud_theme.tres" id="5_theme"]
 [ext_resource type="PackedScene" uid="uid://dwhe0qvm2myce" path="res://ui/reset_button/reset_button.tscn" id="6_reset"]
 [ext_resource type="PackedScene" path="res://ui/back_to_menu_button/back_to_menu_button.tscn" id="7_menu"]
+[ext_resource type="PackedScene" uid="uid://bhfjdbpospydv" path="res://modes/tower_defense/levels/td_level_1.tscn" id="8_level1"]
 
 [node name="TowerDefense" type="Node2D" unique_id=1196532017]
 script = ExtResource("1_mode")
+test_level_scene = ExtResource("8_level1")
 
 [node name="Playfield" parent="." unique_id=1530419876 instance=ExtResource("2_field")]
 
@@ -98,7 +100,6 @@ anchor_right = 1.0
 offset_top = 90.0
 offset_bottom = 170.0
 grow_horizontal = 2
-mouse_filter = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.15, 0.15, 0.15, 1)
 theme_override_constants/outline_size = 12
@@ -141,8 +142,8 @@ horizontal_alignment = 1
 
 [node name="HBoxContainer" type="HBoxContainer" parent="HUD/EndPanel/PanelContainer/MarginContainer/VBoxContainer" unique_id=1915544620]
 layout_mode = 2
-alignment = 1
 theme_override_constants/separation = 16
+alignment = 1
 
 [node name="RetryButton" type="Button" parent="HUD/EndPanel/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1032266391]
 custom_minimum_size = Vector2(110, 44)
@@ -163,5 +164,5 @@ theme_override_font_sizes/font_size = 20
 text = "Menu"
 
 [connection signal="pressed" from="HUD/EndPanel/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/RetryButton" to="." method="restart"]
-[connection signal="pressed" from="HUD/EndPanel/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/MenuButton" to="." method="back_to_menu"]
 [connection signal="pressed" from="HUD/EndPanel/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/LevelsButton" to="." method="back_to_level_select"]
+[connection signal="pressed" from="HUD/EndPanel/PanelContainer/MarginContainer/VBoxContainer/HBoxContainer/MenuButton" to="." method="back_to_menu"]

@@ -1,6 +1,15 @@
 [gd_resource type="Resource" script_class="TDLevelCatalog" format=3]
 
 [ext_resource type="Script" path="res://modes/tower_defense/data/td_level_catalog.gd" id="1_catalog"]
+[ext_resource type="Script" path="res://modes/tower_defense/data/td_level_entry.gd" id="2_entry"]
+[ext_resource type="PackedScene" uid="uid://bhfjdbpospydv" path="res://modes/tower_defense/levels/td_level_1.tscn" id="3_level1"]
+
+[sub_resource type="Resource" id="TDLevelEntry_level_1"]
+script = ExtResource("2_entry")
+id = &"level_1"
+display_name = "Level 1"
+level_scene = ExtResource("3_level1")
 
 [resource]
 script = ExtResource("1_catalog")
+levels = Array[ExtResource("2_entry")]([SubResource("TDLevelEntry_level_1")])

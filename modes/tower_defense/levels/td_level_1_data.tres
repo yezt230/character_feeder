@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="TDLevelData" format=3 uid="uid://c45tmd6ofgefo"]
+
+[ext_resource type="Script" uid="uid://c2jmdct0exfsu" path="res://modes/tower_defense/data/td_level_data.gd" id="1_data"]
+[ext_resource type="Script" uid="uid://boxo6bknyvean" path="res://modes/tower_defense/data/wave_data.gd" id="2_wave"]
+[ext_resource type="Script" uid="uid://dadw4tr1rcdj1" path="res://modes/tower_defense/data/spawn_group.gd" id="3_group"]
+[ext_resource type="Resource" path="res://modes/tower_defense/enemies/rabbit.tres" id="4_rabbit"]
+[ext_resource type="Resource" path="res://modes/tower_defense/enemies/raccoon.tres" id="5_raccoon"]
+[ext_resource type="Resource" path="res://modes/tower_defense/enemies/beaver.tres" id="6_beaver"]
+
+[sub_resource type="Resource" id="SpawnGroup_w1_rabbits"]
+script = ExtResource("3_group")
+enemy_type = ExtResource("4_rabbit")
+count = 4
+spawn_interval = 2.0
+
+[sub_resource type="Resource" id="WaveData_1"]
+script = ExtResource("2_wave")
+delay_before = 2.0
+groups = Array[ExtResource("3_group")]([SubResource("SpawnGroup_w1_rabbits")])
+
+[sub_resource type="Resource" id="SpawnGroup_w2_rabbits"]
+script = ExtResource("3_group")
+enemy_type = ExtResource("4_rabbit")
+spawn_interval = 1.5
+
+[sub_resource type="Resource" id="SpawnGroup_w2_raccoons"]
+script = ExtResource("3_group")
+enemy_type = ExtResource("5_raccoon")
+count = 2
+spawn_interval = 3.0
+start_delay = 4.0
+
+[sub_resource type="Resource" id="WaveData_2"]
+script = ExtResource("2_wave")
+groups = Array[ExtResource("3_group")]([SubResource("SpawnGroup_w2_rabbits"), SubResource("SpawnGroup_w2_raccoons")])
+
+[sub_resource type="Resource" id="SpawnGroup_w3_rabbits"]
+script = ExtResource("3_group")
+enemy_type = ExtResource("4_rabbit")
+count = 6
+spawn_interval = 1.2
+
+[sub_resource type="Resource" id="SpawnGroup_w3_beavers"]
+script = ExtResource("3_group")
+enemy_type = ExtResource("6_beaver")
+count = 3
+spawn_interval = 2.5
+start_delay = 3.0
+
+[sub_resource type="Resource" id="SpawnGroup_w3_raccoons"]
+script = ExtResource("3_group")
+enemy_type = ExtResource("5_raccoon")
+count = 3
+spawn_interval = 2.0
+start_delay = 6.0
+
+[sub_resource type="Resource" id="WaveData_3"]
+script = ExtResource("2_wave")
+groups = Array[ExtResource("3_group")]([SubResource("SpawnGroup_w3_rabbits"), SubResource("SpawnGroup_w3_beavers"), SubResource("SpawnGroup_w3_raccoons")])
+
+[resource]
+script = ExtResource("1_data")
+waves = Array[ExtResource("2_wave")]([SubResource("WaveData_1"), SubResource("WaveData_2"), SubResource("WaveData_3")])
