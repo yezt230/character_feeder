@@ -21,6 +21,7 @@ playfield = NodePath("../Playfield")
 default_edible_scene = ExtResource("4_edible")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1847716205]
+visible = false
 
 [node name="MarginContainer" type="MarginContainer" parent="HUD" unique_id=1284760934]
 anchors_preset = 15

@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://bhfjdbpospydv"]
 
 [ext_resource type="PackedScene" path="res://modes/tower_defense/levels/td_level_template.tscn" id="1_d5xjn"]
-[ext_resource type="Resource" path="res://modes/tower_defense/levels/td_level_1_data.tres" id="2_data"]
+[ext_resource type="Resource" uid="uid://c45tmd6ofgefo" path="res://modes/tower_defense/levels/td_level_1_data.tres" id="2_data"]
 
 [sub_resource type="Curve2D" id="Curve2D_s1hht"]
 _data = {
-"points": PackedVector2Array(0, 0, 0, 0, -6, 4, 0, 0, 0, 0, 349, 114, 0, 0, 0, 0, 684, 46, 0, 0, 0, 0, 916, -29, 0, 0, 0, 0, 1025, 46, 0, 0, 0, 0, 1200, 20)
+"points": PackedVector2Array(0, 0, 0, 0, -6.9, 4.6, 0, 0, 0, 0, 401.35, 131.1, 0, 0, 0, 0, 786.6, 52.9, 0, 0, 0, 0, 1053.4, -33.35, 0, 0, 0, 0, 1178.75, 52.9, 0, 0, 0, 0, 1380, 23)
 }
 point_count = 6
 
@@ -13,5 +13,5 @@ point_count = 6
 level_data = ExtResource("2_data")
 
 [node name="Path2D" type="Path2D" parent="Paths" parent_id_path=PackedInt32Array(1907722316) index="0" unique_id=691530311]
-position = Vector2(9, 505)
+position = Vector2(10.35, 580.75)
 curve = SubResource("Curve2D_s1hht")
