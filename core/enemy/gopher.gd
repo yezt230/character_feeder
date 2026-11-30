@@ -18,6 +18,12 @@ enum State {
 	SPELLCASTING
 }
 
+@export_group("Depth")
+## Distance from the gopher's origin down to where it meets the ground, in
+## pixels. Its depth is the screen Y of that point. 0 = the origin (where its
+## spawn Marker2D is) is the ground point.
+@export var ground_offset: float = 0.0
+
 @export_group("Staff Glow")
 @export var glow_fade_in_time: float = 0.3
 @export var glow_fade_out_time: float = 0.1
@@ -32,6 +38,17 @@ var _glow_tween: Tween
 func _ready():
 	staff_glow.visible = false
 	staff_glow.modulate.a = 0.0
+	apply_depth()
+
+
+# Pseudo-3D draw order, using the same rule as the animals (Edible sets its
+# z_index to its feet's screen Y). Wherever the path passes the gopher's X, the
+# enemies walking it have their feet at the path's Y there, so a gopher whose
+# Y is smaller than the path's (farther back) draws under them, and a gopher
+# whose Y is larger (closer) draws over them. The predator and seat use the
+# same scale, so the gopher sorts correctly against them too. Size is unchanged.
+func apply_depth():
+	z_index = int(global_position.y + ground_offset)
 
 
 func _process(delta):
