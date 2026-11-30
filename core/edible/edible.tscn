@@ -3,7 +3,11 @@
 [ext_resource type="Texture2D" uid="uid://c1kq3kxd1d1yd" path="res://assets/prey_spritesheet.png" id="1_fpjhs"]
 [ext_resource type="Script" uid="uid://broelvwtw4q03" path="res://core/edible/edible.gd" id="1_ycm2a"]
 [ext_resource type="Script" path="res://core/edible/movers/wander_mover.gd" id="4_mover"]
+[ext_resource type="Shader" path="res://core/effects/protection_bubble.gdshader" id="5_bubble"]
 [ext_resource type="PackedScene" uid="uid://dp1ck8qb8jav7" path="res://core/edible/edible_frame_controller.tscn" id="3_2kcqm"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bubble"]
+shader = ExtResource("5_bubble")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_yleod"]
 size = Vector2(41, 39)
@@ -101,6 +105,17 @@ obstacle_slide_speed = 75.0
 texture = ExtResource("1_fpjhs")
 hframes = 3
 vframes = 5
+
+[node name="ProtectionBubble" type="Node2D" parent="." unique_id=1561803427]
+visible = false
+
+[node name="ColorRect" type="ColorRect" parent="ProtectionBubble" unique_id=1046129575]
+material = SubResource("ShaderMaterial_bubble")
+offset_left = -100.0
+offset_top = -100.0
+offset_right = 100.0
+offset_bottom = 100.0
+mouse_filter = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1703573828]
 position = Vector2(-2.5, 2.5)

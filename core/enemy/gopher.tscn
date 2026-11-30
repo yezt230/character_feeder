@@ -2,6 +2,16 @@
 
 [ext_resource type="Script" uid="uid://d148dqa4n6ljh" path="res://core/enemy/gopher.gd" id="1_t83tf"]
 [ext_resource type="Texture2D" uid="uid://bvtw5hlgdlt36" path="res://assets/gopher.png" id="2_7461y"]
+[ext_resource type="Shader" uid="uid://dd6d7u4uiunlh" path="res://core/effects/staff_glow.gdshader" id="3_glow"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_glow"]
+shader = ExtResource("3_glow")
+shader_parameter/glow_color = Color(0.4, 1, 0.5, 1)
+shader_parameter/intensity = 0.35
+shader_parameter/ring_speed = 0.7
+shader_parameter/ring_width = 0.07
+shader_parameter/core_strength = 0.6
+shader_parameter/core_size = 0.25
 
 [sub_resource type="Animation" id="Animation_7461y"]
 length = 0.001
@@ -98,7 +108,7 @@ tracks/2/keys = {
 
 [sub_resource type="Animation" id="Animation_6cpp6"]
 resource_name = "summoning"
-length = 1.9000000000000001
+length = 1.9
 loop_mode = 1
 step = 0.1
 tracks/0/type = "value"
@@ -151,6 +161,18 @@ script = ExtResource("1_t83tf")
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=978321968]
 texture = ExtResource("2_7461y")
 hframes = 2
+
+[node name="StaffGlow" type="Node2D" parent="Sprite2D" unique_id=1923311845]
+visible = false
+position = Vector2(-60, -193)
+
+[node name="ColorRect" type="ColorRect" parent="Sprite2D/StaffGlow" unique_id=1395720184]
+material = SubResource("ShaderMaterial_glow")
+offset_left = -160.0
+offset_top = -160.0
+offset_right = 160.0
+offset_bottom = 160.0
+mouse_filter = 2
 
 [node name="GopherAnimations" type="AnimationPlayer" parent="." unique_id=1517620846]
 libraries/ = SubResource("AnimationLibrary_6cpp6")

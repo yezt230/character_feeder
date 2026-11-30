@@ -16,6 +16,7 @@ const BLOCKED_DEPTH := 2
 @onready var body_shape: CollisionShape2D = $CollisionShape2D
 @onready var hurtbox: Area2D = $EatenHurtbox
 @onready var drag_area: Area2D = $DragArea
+@onready var protection_bubble: Node2D = $ProtectionBubble
 
 enum State {
 	RESTING,
@@ -49,6 +50,9 @@ enum State {
 ## Sideways speed at which a falling animal slides off the top of an obstacle,
 ## so animals can never sit on top of the predator.
 @export var obstacle_slide_speed: float = 250.0
+
+## How long the protection bubble takes to fade in/out.
+@export var bubble_fade_time: float = 0.2
 
 ## How long the grow/shrink to the neutral depth takes when grabbed.
 @export var grab_scale_duration: float = 0.5
@@ -88,6 +92,12 @@ var base_shape_scale: Vector2
 var base_shape_position: Vector2
 var base_hurtbox_scale: Vector2
 var base_drag_area_scale: Vector2
+var base_bubble_scale: Vector2
+
+# Sources currently protecting this animal (e.g. Gopher auras). While any are
+# active it can't be picked up. Keyed by source so overlapping auras stack.
+var _protectors: Dictionary = {}
+var _bubble_tween: Tween
 
 
 func _ready():
@@ -102,6 +112,7 @@ func _ready():
 	base_shape_position = body_shape.position
 	base_hurtbox_scale = hurtbox.scale
 	base_drag_area_scale = drag_area.scale
+	base_bubble_scale = protection_bubble.scale
 
 	_apply_enemy_type()
 	_setup_mover()
@@ -230,6 +241,46 @@ func walk(step_x: float, step_depth: float) -> int:
 	return blocked
 
 
+# ----------------------------
+# PROTECTION
+# ----------------------------
+
+## Starts protecting this animal from being picked up (shows the bubble).
+## `source` is whoever protects it, e.g. a Gopher; call remove_protector()
+## with the same source to end it.
+func add_protector(source: Object):
+	if _protectors.has(source):
+		return
+	_protectors[source] = true
+	if _protectors.size() == 1:
+		_fade_bubble(true)
+
+
+func remove_protector(source: Object):
+	if not _protectors.erase(source):
+		return
+	if _protectors.is_empty():
+		_fade_bubble(false)
+
+
+func is_protected() -> bool:
+	return not _protectors.is_empty()
+
+
+func _fade_bubble(on: bool):
+	if _bubble_tween:
+		_bubble_tween.kill()
+	_bubble_tween = create_tween()
+	if on:
+		if not protection_bubble.visible:
+			protection_bubble.modulate.a = 0.0
+			protection_bubble.visible = true
+		_bubble_tween.tween_property(protection_bubble, "modulate:a", 1.0, bubble_fade_time)
+	else:
+		_bubble_tween.tween_property(protection_bubble, "modulate:a", 0.0, bubble_fade_time)
+		_bubble_tween.tween_callback(protection_bubble.hide)
+
+
 ## Leaves the playfield having reached its goal; emits `escaped`.
 func reach_goal():
 	change_state(State.ESCAPED)
@@ -273,6 +324,7 @@ func set_depth_scale(value: float):
 	body_shape.position = base_shape_position * depth_scale
 	hurtbox.scale = base_hurtbox_scale * depth_scale
 	drag_area.scale = base_drag_area_scale * depth_scale
+	protection_bubble.scale = base_bubble_scale * depth_scale
 
 
 func stop_depth_scale_tween():
@@ -366,6 +418,11 @@ func _on_drag_area_input_event(_viewport, event, _shape_idx):
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 
 			if current_state == State.EATEN or current_state == State.ESCAPED:
+				return
+
+			# Protected animals (e.g. inside a spellcasting Gopher's aura)
+			# can't be picked up.
+			if is_protected():
 				return
 
 			drag_offset = global_position - get_global_mouse_position()
