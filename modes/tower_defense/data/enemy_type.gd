@@ -11,7 +11,8 @@ const RANDOM_ANIMAL := "random"
 ## Multiplies the Edible's walk_speed.
 @export var speed_multiplier: float = 1.0
 ## Lives lost when this enemy reaches the end of its path.
-@export var lives_cost: int = 1
+#DEBUG: change back to 1 or anything
+@export var lives_cost: int = 0
 ## Points for feeding this enemy to the predator.
 @export var score_value: int = 1
 ## Edible scene to spawn. Leave empty to use the WaveSpawner's default

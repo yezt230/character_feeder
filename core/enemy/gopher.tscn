@@ -191,6 +191,9 @@ _data = {
 &"summoning": SubResource("Animation_6cpp6")
 }
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_nxlau"]
+radius = 218.02065
+
 [node name="Gopher" type="Node2D" unique_id=1612129465]
 script = ExtResource("1_t83tf")
 
@@ -241,4 +244,15 @@ hframes = 3
 vframes = 2
 frame = 2
 
+[node name="AuraField" type="Area2D" parent="." unique_id=947176359]
+collision_layer = 64
+collision_mask = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AuraField" unique_id=2099885664]
+position = Vector2(13, -53)
+shape = SubResource("CircleShape2D_nxlau")
+debug_color = Color(0.82024807, 0.36191627, 0.474176, 0.41960785)
+
 [connection signal="timeout" from="SpellCastTimer" to="." method="_on_spell_cast_timer_timeout"]
+[connection signal="body_entered" from="AuraField" to="." method="_on_aura_field_body_entered"]
+[connection signal="body_exited" from="AuraField" to="." method="_on_aura_field_body_exited"]

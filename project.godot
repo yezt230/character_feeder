@@ -42,6 +42,7 @@ predator=""
 2d_physics/layer_3="PredatorMouthOpen"
 2d_physics/layer_5="EdibleDrag"
 2d_physics/layer_6="Obstacle"
+2d_physics/layer_7="ProtectionAura"
 
 [physics]
 
