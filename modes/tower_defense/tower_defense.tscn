@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://dwhe0qvm2myce" path="res://ui/reset_button/reset_button.tscn" id="6_reset"]
 [ext_resource type="PackedScene" path="res://ui/back_to_menu_button/back_to_menu_button.tscn" id="7_menu"]
 [ext_resource type="PackedScene" uid="uid://bhfjdbpospydv" path="res://modes/tower_defense/levels/td_level_1.tscn" id="8_level1"]
+[ext_resource type="FontFile" uid="uid://c1gkwa2vxeeaa" path="res://fonts/Les Flos Sage.otf" id="9_asvn5"]
 
 [node name="TowerDefense" type="Node2D" unique_id=1196532017]
 script = ExtResource("1_mode")
@@ -21,7 +22,6 @@ playfield = NodePath("../Playfield")
 default_edible_scene = ExtResource("4_edible")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=1847716205]
-visible = false
 
 [node name="MarginContainer" type="MarginContainer" parent="HUD" unique_id=1284760934]
 anchors_preset = 15
@@ -47,6 +47,7 @@ mouse_filter = 2
 
 [node name="LevelLabel" type="Label" parent="HUD/MarginContainer/HBoxContainer/StatsVBoxContainer" unique_id=1704418823]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.15, 0.15, 0.15, 1)
@@ -74,6 +75,7 @@ text = "Lives: 0"
 
 [node name="ScoreLabel" type="Label" parent="HUD/MarginContainer/HBoxContainer/StatsVBoxContainer" unique_id=1195624378]
 unique_name_in_owner = true
+visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.15, 0.15, 0.15, 1)
@@ -104,6 +106,7 @@ grow_horizontal = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0.15, 0.15, 0.15, 1)
 theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("9_asvn5")
 theme_override_font_sizes/font_size = 56
 text = "Wave 1"
 horizontal_alignment = 1

@@ -1,5 +1,8 @@
 [gd_resource type="Theme" format=3 uid="uid://bfujsoaj35gw8"]
 
+[ext_resource type="FontFile" uid="uid://t8jt1xqrt7as" path="res://fonts/Nowster Cute.otf" id="1_yl8sm"]
+[ext_resource type="FontFile" uid="uid://c1gkwa2vxeeaa" path="res://fonts/Les Flos Sage.otf" id="2_o5who"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_c6s5n"]
 bg_color = Color(1, 1, 1, 1)
 border_width_left = 4
@@ -52,6 +55,8 @@ expand_margin_bottom = 4.0
 Button/colors/font_color = Color(0.24313726, 0.24313726, 0.24313726, 1)
 Button/colors/font_hover_color = Color(0.32618412, 0.32618394, 0.32618406, 1)
 Button/colors/font_pressed_color = Color(0.24313726, 0.24313726, 0.24313726, 1)
+Button/fonts/font = ExtResource("1_yl8sm")
 Button/styles/hover = SubResource("StyleBoxFlat_c6s5n")
 Button/styles/normal = SubResource("StyleBoxFlat_ytbe2")
 Button/styles/pressed = SubResource("StyleBoxFlat_7olnx")
+Label/fonts/font = ExtResource("2_o5who")
