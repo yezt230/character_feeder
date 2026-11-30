@@ -41,6 +41,18 @@ tracks/2/keys = {
 "update": 0,
 "values": [Vector2(0, 0)]
 }
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Sprite2D:skew")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
 
 [sub_resource type="Animation" id="Animation_so3xg"]
 resource_name = "idle"
@@ -81,13 +93,56 @@ tracks/2/keys = {
 "times": PackedFloat32Array(0, 0.7, 1.5),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector2(0, 0), Vector2(0, 22.075), Vector2(0, 0)]
+"values": [Vector2(0, -90), Vector2(0, -68), Vector2(0, -90)]
+}
+
+[sub_resource type="Animation" id="Animation_6cpp6"]
+resource_name = "summoning"
+length = 1.9000000000000001
+loop_mode = 1
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:skew")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.4, 0.9, 1.4, 1.9),
+"transitions": PackedFloat32Array(2.1435478, 0.42044842, 2.4622893, 0.32987705, 1),
+"update": 0,
+"values": [-0.17453292519943295, 0.0, 0.17453292519943295, 0.0, -0.17453292519943295]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sprite2D:position")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.9, 1.9),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(-20, -90), Vector2(10, -90), Vector2(-20, -90)]
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_6cpp6"]
 _data = {
 &"RESET": SubResource("Animation_7461y"),
-&"idle": SubResource("Animation_so3xg")
+&"idle": SubResource("Animation_so3xg"),
+&"summoning": SubResource("Animation_6cpp6")
 }
 
 [node name="Gopher" type="Node2D" unique_id=1612129465]
@@ -100,3 +155,17 @@ hframes = 2
 [node name="GopherAnimations" type="AnimationPlayer" parent="." unique_id=1517620846]
 libraries/ = SubResource("AnimationLibrary_6cpp6")
 autoplay = &"idle"
+
+[node name="SpellCastTimer" type="Timer" parent="." unique_id=730379105]
+wait_time = 2.0
+autostart = true
+
+[node name="StateLabel" type="Label" parent="." unique_id=470649776]
+offset_left = 79.0
+offset_top = -120.0
+offset_right = 140.0
+offset_bottom = -75.0
+theme_override_font_sizes/font_size = 32
+text = "text"
+
+[connection signal="timeout" from="SpellCastTimer" to="." method="_on_spell_cast_timer_timeout"]
