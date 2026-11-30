@@ -10,6 +10,7 @@ _data = {
 point_count = 6
 
 [node name="TDLevel" unique_id=1442860190 instance=ExtResource("1_d5xjn")]
+position = Vector2(-27, -27)
 level_data = ExtResource("2_data")
 
 [node name="Path2D" type="Path2D" parent="Paths" parent_id_path=PackedInt32Array(1907722316) index="0" unique_id=691530311]
@@ -20,7 +21,7 @@ curve = SubResource("Curve2D_s1hht")
 position = Vector2(20, 25)
 
 [node name="Marker2D" type="Marker2D" parent="GopherAnchors" index="0" unique_id=1681715744]
-position = Vector2(256, 361)
+position = Vector2(351, 602)
 
 [node name="Marker2D2" type="Marker2D" parent="GopherAnchors" index="1" unique_id=2122256623]
 position = Vector2(1054, 584)
