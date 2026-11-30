@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bhfjdbpospydv"]
 
-[ext_resource type="PackedScene" path="res://modes/tower_defense/levels/td_level_template.tscn" id="1_d5xjn"]
+[ext_resource type="PackedScene" uid="uid://bk3esf5jyugvi" path="res://modes/tower_defense/levels/td_level_template.tscn" id="1_d5xjn"]
 [ext_resource type="Resource" uid="uid://c45tmd6ofgefo" path="res://modes/tower_defense/levels/td_level_1_data.tres" id="2_data"]
 
 [sub_resource type="Curve2D" id="Curve2D_s1hht"]
@@ -15,3 +15,12 @@ level_data = ExtResource("2_data")
 [node name="Path2D" type="Path2D" parent="Paths" parent_id_path=PackedInt32Array(1907722316) index="0" unique_id=691530311]
 position = Vector2(10.35, 580.75)
 curve = SubResource("Curve2D_s1hht")
+
+[node name="GopherAnchors" parent="." index="2" unique_id=1249378359]
+position = Vector2(20, 25)
+
+[node name="Marker2D" type="Marker2D" parent="GopherAnchors" index="0" unique_id=1681715744]
+position = Vector2(256, 361)
+
+[node name="Marker2D2" type="Marker2D" parent="GopherAnchors" index="1" unique_id=2122256623]
+position = Vector2(1054, 584)

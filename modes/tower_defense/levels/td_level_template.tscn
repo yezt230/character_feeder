@@ -1,10 +1,14 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bk3esf5jyugvi"]
 
-[ext_resource type="Script" path="res://modes/tower_defense/levels/td_level.gd" id="1_level"]
+[ext_resource type="Script" uid="uid://dfonkljjmvdxp" path="res://modes/tower_defense/levels/td_level.gd" id="1_level"]
+[ext_resource type="PackedScene" uid="uid://ca7eupi23rreu" path="res://core/enemy/gopher.tscn" id="2_sfc4k"]
 
 [node name="TDLevel" type="Node2D" unique_id=1442860190]
 script = ExtResource("1_level")
+gopher_scene = ExtResource("2_sfc4k")
 
 [node name="Paths" type="Node2D" parent="." unique_id=1907722316]
 
 [node name="Decor" type="Node2D" parent="." unique_id=1219884753]
+
+[node name="GopherAnchors" type="Node2D" parent="." unique_id=1249378359]

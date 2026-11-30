@@ -26,7 +26,6 @@ SaveData="*res://autoload/save_data.gd"
 
 window/size/viewport_width=1325
 window/size/viewport_height=745
-
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 

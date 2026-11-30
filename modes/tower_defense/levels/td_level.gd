@@ -20,6 +20,17 @@ extends Node2D
 		level_data = value
 		update_configuration_warnings()
 
+@export_group("In-Game Path")
+## Draw each path as a trail while playing.
+@export var show_paths_in_game: bool = true
+@export var path_color := Color(0.55, 0.4, 0.25, 0.45)
+## Trail width at the front of the field (nearest the screen bottom).
+@export var path_width: float = 40.0
+@export var gopher_scene : PackedScene
+## Trail width at the back of the field, relative to path_width. Match the
+## Edible's far_scale / near_scale so the trail shrinks with the animals.
+@export_range(0.0, 1.0, 0.01) var path_far_width_ratio: float = 0.5
+
 @export_group("Editor Preview")
 ## Draw A/B markers on each path in the editor.
 @export var show_path_markers: bool = true
@@ -28,6 +39,7 @@ extends Node2D
 @export_range(0.05, 1.0, 0.01) var preview_field_height_fraction: float = 0.3
 
 const MARKER_RADIUS := 10.0
+@onready var gopher_anchors = $GopherAnchors
 
 
 func get_paths() -> Array[Path2D]:
@@ -43,6 +55,64 @@ func get_paths() -> Array[Path2D]:
 
 func get_predator_spot() -> Marker2D:
 	return get_node_or_null("PredatorSpot") as Marker2D
+
+
+func _ready():
+	if not Engine.is_editor_hint() and show_paths_in_game:
+		draw_paths()
+		
+	spawn_gophers()
+
+
+# ----------------------------
+# IN-GAME PATH TRAILS
+# ----------------------------
+
+## Adds a Line2D trail under each path (narrower toward the back of the field).
+func draw_paths():
+	var playfield := get_tree().get_first_node_in_group("playfield") as Playfield
+	for path in get_paths():
+		var curve := path.curve
+		if curve == null or curve.point_count < 2:
+			continue
+		var line := Line2D.new()
+		line.name = "Trail"
+		line.default_color = path_color
+		line.width = path_width
+		line.joint_mode = Line2D.LINE_JOINT_ROUND
+		line.begin_cap_mode = Line2D.LINE_CAP_ROUND
+		line.end_cap_mode = Line2D.LINE_CAP_ROUND
+		line.antialiased = true
+
+		var points := curve.get_baked_points()
+		line.points = points
+		if playfield != null:
+			line.width_curve = _make_depth_width_curve(path, points, playfield.get_field_rect())
+		path.add_child(line)
+
+
+# Width along the trail follows each point's depth in the field.
+func _make_depth_width_curve(path: Path2D, points: PackedVector2Array, field: Rect2) -> Curve:
+	var width_curve := Curve.new()
+	var total_length := 0.0
+	for i in range(1, points.size()):
+		total_length += points[i - 1].distance_to(points[i])
+	if total_length <= 0.0:
+		return null
+
+	var travelled := 0.0
+	var last_added := -INF
+	for i in points.size():
+		if i > 0:
+			travelled += points[i - 1].distance_to(points[i])
+		# Sample roughly every 20 px (plus the last point) to keep the curve small.
+		if travelled - last_added < 20.0 and i != points.size() - 1:
+			continue
+		last_added = travelled
+		var depth_t := clampf(inverse_lerp(field.position.y, field.end.y, path.to_global(points[i]).y), 0.0, 1.0)
+		var ratio := lerpf(path_far_width_ratio, 1.0, depth_t)
+		width_curve.add_point(Vector2(travelled / total_length, ratio))
+	return width_curve
 
 
 # ----------------------------
@@ -116,3 +186,15 @@ func _get_configuration_warnings() -> PackedStringArray:
 					warnings.append("Wave %d uses path_index %d, but the level has %d path(s)." % [w + 1, group.path_index, paths.size()])
 
 	return warnings
+	
+	
+func spawn_gophers():
+	for child in gopher_anchors.get_children():
+		print("gopher made")
+		var marker := child as Marker2D
+		if marker == null:
+			continue
+			
+		var gopher := gopher_scene.instantiate() as Gopher
+		gopher.position = to_local(marker.global_position)
+		add_child(gopher)
