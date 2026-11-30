@@ -2,12 +2,18 @@
 
 [ext_resource type="Texture2D" uid="uid://c1kq3kxd1d1yd" path="res://assets/prey_spritesheet.png" id="1_fpjhs"]
 [ext_resource type="Script" uid="uid://broelvwtw4q03" path="res://core/edible/edible.gd" id="1_ycm2a"]
-[ext_resource type="Script" path="res://core/edible/movers/wander_mover.gd" id="4_mover"]
-[ext_resource type="Shader" path="res://core/effects/protection_bubble.gdshader" id="5_bubble"]
 [ext_resource type="PackedScene" uid="uid://dp1ck8qb8jav7" path="res://core/edible/edible_frame_controller.tscn" id="3_2kcqm"]
+[ext_resource type="Script" uid="uid://b5bp6gufogege" path="res://core/edible/movers/wander_mover.gd" id="4_mover"]
+[ext_resource type="Shader" uid="uid://bey5wh6n4xppk" path="res://core/effects/protection_bubble.gdshader" id="5_bubble"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bubble"]
 shader = ExtResource("5_bubble")
+shader_parameter/fill_color = Color(0.3, 1, 0.45, 0.18)
+shader_parameter/rim_color = Color(0.5, 1, 0.6, 0.75)
+shader_parameter/rim_width = 0.07
+shader_parameter/edge_softness = 0.03
+shader_parameter/shimmer_speed = 1.5
+shader_parameter/shimmer_strength = 0.35
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_yleod"]
 size = Vector2(41, 39)

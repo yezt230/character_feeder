@@ -211,14 +211,14 @@ vframes = 2
 
 [node name="StaffGlow" type="Node2D" parent="Sprite2D" unique_id=1923311845]
 visible = false
-position = Vector2(-60, -193)
+position = Vector2(-31, -94)
 
 [node name="ColorRect" type="ColorRect" parent="Sprite2D/StaffGlow" unique_id=1395720184]
 material = SubResource("ShaderMaterial_glow")
-offset_left = -160.0
-offset_top = -160.0
-offset_right = 160.0
-offset_bottom = 160.0
+offset_left = -80.0
+offset_top = -80.0
+offset_right = 80.0
+offset_bottom = 80.0
 mouse_filter = 2
 
 [node name="GopherAnimations" type="AnimationPlayer" parent="." unique_id=1517620846]
