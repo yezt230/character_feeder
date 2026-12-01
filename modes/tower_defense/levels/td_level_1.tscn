@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://bk3esf5jyugvi" path="res://modes/tower_defense/levels/td_level_template.tscn" id="1_d5xjn"]
 [ext_resource type="Resource" uid="uid://c45tmd6ofgefo" path="res://modes/tower_defense/levels/td_level_1_data.tres" id="2_data"]
-[ext_resource type="TileSet" path="res://assets/environment/tilemaps/tilemap_packed_tileset.tres" id="3_x4hw6"]
+[ext_resource type="TileSet" uid="uid://mky1naokt4in" path="res://assets/environment/tilemaps/tilemap_packed_tileset.tres" id="3_x4hw6"]
 
 [sub_resource type="Curve2D" id="Curve2D_s1hht"]
 _data = {
@@ -27,7 +27,7 @@ tile_set = ExtResource("3_x4hw6")
 position = Vector2(20, 25)
 
 [node name="Marker2D" type="Marker2D" parent="GopherAnchors" index="0" unique_id=1681715744]
-position = Vector2(351, 602)
+position = Vector2(363, 540)
 
 [node name="Marker2D2" type="Marker2D" parent="GopherAnchors" index="1" unique_id=2122256623]
-position = Vector2(1054, 584)
+position = Vector2(1037, 711)

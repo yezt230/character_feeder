@@ -142,6 +142,35 @@ tracks/3/keys = {
 "values": [-8.0]
 }
 
+[sub_resource type="Animation" id="Animation_gotn5"]
+resource_name = "struggling"
+loop_mode = 1
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, -1)]
+}
+
 [sub_resource type="Animation" id="Animation_6cpp6"]
 resource_name = "summoning"
 length = 1.9
@@ -188,14 +217,21 @@ tracks/2/keys = {
 _data = {
 &"RESET": SubResource("Animation_7461y"),
 &"idle": SubResource("Animation_so3xg"),
+&"struggling": SubResource("Animation_gotn5"),
 &"summoning": SubResource("Animation_6cpp6")
 }
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_nxlau"]
 radius = 218.02065
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_7d04f"]
+radius = 111.15755
+
 [node name="Gopher" type="Node2D" unique_id=1612129465]
 script = ExtResource("1_t83tf")
+ground_offset = null
+glow_fade_in_time = null
+glow_fade_out_time = null
 
 [node name="HoleRearSprite" type="Sprite2D" parent="." unique_id=1709756848]
 position = Vector2(-5, -41)
@@ -253,6 +289,16 @@ position = Vector2(13, -53)
 shape = SubResource("CircleShape2D_nxlau")
 debug_color = Color(0.82024807, 0.36191627, 0.474176, 0.41960785)
 
+[node name="GrabArea" type="Area2D" parent="." unique_id=252022714]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GrabArea" unique_id=510228146]
+position = Vector2(9, -80)
+shape = SubResource("CircleShape2D_7d04f")
+debug_color = Color(0.58527976, 0.44314024, 0.57723707, 0.41960785)
+
 [connection signal="timeout" from="SpellCastTimer" to="." method="_on_spell_cast_timer_timeout"]
 [connection signal="body_entered" from="AuraField" to="." method="_on_aura_field_body_entered"]
 [connection signal="body_exited" from="AuraField" to="." method="_on_aura_field_body_exited"]
+[connection signal="input_event" from="GrabArea" to="." method="_on_grab_area_input_event"]
+[connection signal="mouse_entered" from="GrabArea" to="." method="_on_grab_area_mouse_entered"]
+[connection signal="mouse_exited" from="GrabArea" to="." method="_on_grab_area_mouse_exited"]

@@ -13,9 +13,12 @@ extends Node2D
 @onready var state_label = $StateLabel
 @onready var staff_glow: CanvasItem = $Sprite2D/StaffGlow
 
+var mouse_is_over : bool = false
+
 enum State {
 	IDLE,
-	SPELLCASTING
+	SPELLCASTING,
+	DRAGGING
 }
 
 @export_group("Depth")
@@ -51,8 +54,78 @@ func apply_depth():
 	z_index = int(global_position.y + ground_offset)
 
 
-func _process(delta):
-	state_label.text = State.keys()[current_state]
+#func _process(delta):
+	#state_label.text = State.keys()[current_state]
+
+
+func _input(event):
+	pass
+	#if event is InputEventMouseButton:
+		#if event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+#
+			#if current_state == State.DRAGGING:
+				#change_state(State.FALLING)
+
+# ----------------------------
+# STATE MACHINE
+# ----------------------------
+
+func change_state(new_state: State):
+	if current_state == new_state:
+		return
+
+	#if current_state == State.EATEN or current_state == State.ESCAPED:
+		#return
+
+	#exit_state(current_state)
+
+	current_state = new_state
+	enter_state(current_state)
+
+
+func enter_state(state: State):
+	state_label.text = str(state)
+	match state:
+		State.IDLE:
+			# Grounded animals are moved by hand, not by physics.
+			#freeze = true
+			#linear_velocity = Vector2.ZERO
+			gopher_animations.play("idle")
+
+		State.SPELLCASTING:
+			#freeze = true
+			# Field movement drives the scale directly from here on.
+			#stop_depth_scale_tween()
+			gopher_animations.play("summoning")
+
+		State.DRAGGING:
+			return
+			#freeze = false
+			#edible_frame_controller.animal_in_air()
+
+		State.DRAGGING:
+			#freeze = true
+			#linear_velocity = Vector2.ZERO
+			#z_index = DRAG_Z_INDEX
+			## Bring the animal to the neutral (predator) depth: it grows if it was
+			## farther away, shrinks if it was closer. It will land at this depth.
+			#grab_scale = depth_scale
+			#ground_y = get_neutral_depth()
+			#stop_depth_scale_tween()
+			#depth_scale_tween = create_tween()
+			#depth_scale_tween.tween_method(set_depth_scale, depth_scale, get_scale_at(ground_y), grab_scale_duration) \
+				#.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			#edible_frame_controller.animal_dragging()
+			#mover.on_grabbed()
+
+		#State.EATEN:
+			#eaten.emit()
+			#queue_free()
+
+		#State.ESCAPED:
+			#escaped.emit()
+			#queue_free()
+
 
 
 func _exit_tree():
@@ -65,12 +138,10 @@ func _on_spell_cast_timer_timeout():
 
 func toggle_spellcasting_state():
 	if current_state == State.IDLE:
-		gopher_animations.play("summoning")
 		current_state = State.SPELLCASTING
 		set_staff_glow(true)
 		protect_all()
 	else:
-		gopher_animations.play("idle")
 		current_state = State.IDLE
 		set_staff_glow(false)
 		unprotect_all()
@@ -128,3 +199,32 @@ func set_staff_glow(on: bool):
 	else:
 		_glow_tween.tween_property(staff_glow, "modulate:a", 0.0, glow_fade_out_time)
 		_glow_tween.tween_callback(staff_glow.hide)
+
+
+func _on_grab_area_mouse_entered():
+	mouse_is_over = true
+	print("mouse entered")
+
+
+func _on_grab_area_mouse_exited():
+	mouse_is_over = false
+	print("mouse exited")
+
+
+func _on_grab_area_input_event(viewport, event, shape_idx):
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+
+			#if current_state == State.EATEN or current_state == State.ESCAPED:
+				#return
+#
+			## Protected animals (e.g. inside a spellcasting Gopher's aura)
+			## can't be picked up.
+			#if is_protected():
+				#return
+
+			drag_offset = global_position - get_global_mouse_position()
+
+			change_state(State.DRAGGING)
+
+			get_viewport().set_input_as_handled()
