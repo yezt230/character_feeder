@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="TileSet" path="res://assets/environment/tilemaps/tilemap_packed_tileset.tres" id="1_tileset"]
+
+[node name="EnvironmentTileMapLayer" type="TileMapLayer" unique_id=1180460231]
+texture_filter = 1
+tile_set = ExtResource("1_tileset")
