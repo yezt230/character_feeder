@@ -8,6 +8,11 @@ extends Draggable
 ## its staff glows and every other Draggable inside its AuraField is protected:
 ## it can't be picked up, and shows its green bubble.
 ##
+## The gopher clings to the ground, so it's plucked rather than simply picked
+## up: the player clicks it, keeps holding, drags the mouse out of its
+## DragArea, and keeps it held out there until DragReleaseTimer finishes. Only
+## then is it dragged like any other Draggable (see PluckState).
+##
 ## Picking the gopher up interrupts the spell; it starts again from IDLE once
 ## it lands. The first time it's picked up, it leaves its hole behind.
 ##
@@ -20,6 +25,16 @@ enum SpellState {
 	SPELLCASTING,
 }
 
+## Progress of the player pulling the gopher out of its hole.
+enum PluckState {
+	## Not being pulled.
+	NONE,
+	## Clicked and held, mouse still inside DragArea.
+	HOLDING,
+	## Held with the mouse outside DragArea; DragReleaseTimer is running.
+	PULLING,
+}
+
 @export_group("Staff Glow")
 @export var glow_fade_in_time: float = 0.3
 @export var glow_fade_out_time: float = 0.1
@@ -27,12 +42,15 @@ enum SpellState {
 @onready var gopher_animations: AnimationPlayer = $GopherAnimations
 @onready var spell_cast_timer: Timer = $SpellCastTimer
 @onready var staff_glow: CanvasItem = $Sprite2D/StaffGlow
-@onready var sprite_2d = $Sprite2D
+@onready var drag_release_timer: Timer = $DragReleaseTimer
+@onready var pluck_progress_ring: MouseProgressRing = $PluckProgressRing
+@onready var beaver_sprite = $Sprite2D
 
 var spell_state: SpellState = SpellState.IDLE
 var permanent_position : Vector2
 var reset_scale : Vector2
 var reset_skew : float
+var pluck_state: PluckState = PluckState.NONE
 # Draggables currently inside the AuraField (protected only while spellcasting).
 var _in_aura: Dictionary = {}
 var _glow_tween: Tween
@@ -48,8 +66,8 @@ func _on_ready():
 	staff_glow.modulate.a = 0.0
 	spell_cast_timer.stop()
 	permanent_position = global_position
-	reset_scale = sprite_2d.scale
-	reset_skew = sprite_2d.skew
+	reset_scale = beaver_sprite.scale
+	reset_skew = beaver_sprite.skew
 	print(reset_skew)
 
 
@@ -102,8 +120,8 @@ func _enter_spell_state(new_state: SpellState):
 	match new_state:
 		SpellState.IDLE:
 			gopher_animations.play("idle")
-			sprite_2d.scale = reset_scale
-			sprite_2d.skew = reset_skew
+			beaver_sprite.scale = reset_scale
+			beaver_sprite.skew = reset_skew
 		SpellState.SPELLCASTING:
 			gopher_animations.play("summoning")
 			set_staff_glow(true)
@@ -218,3 +236,56 @@ func poof_and_reposition():
 	ground_y = permanent_position.y + foot_offset
 	apply_depth_scale()
 	
+
+# ----------------------------
+# PLUCKING (pulling the gopher out of its hole)
+# ----------------------------
+
+# Draggable calls this when the gopher is clicked and may be grabbed.
+func _evaluate_grab_conditions():
+	# Only a gopher standing on the ground clings to it; one that's falling
+	# can be caught straight away.
+	if not is_grounded():
+		_successfully_grabbed()
+		return
+	change_pluck_state(PluckState.HOLDING)
+
+
+# Mouse button released anywhere: letting go before the timer finishes fails.
+func _on_grab_released():
+	change_pluck_state(PluckState.NONE)
+
+
+func _on_drag_area_mouse_exited():
+	if pluck_state == PluckState.HOLDING:
+		change_pluck_state(PluckState.PULLING)
+
+
+func _on_drag_area_mouse_entered():
+	# Must stay outside the whole time: coming back in resets the pull.
+	if pluck_state == PluckState.PULLING:
+		change_pluck_state(PluckState.HOLDING)
+
+
+func _on_drag_release_timer_timeout():
+	if pluck_state != PluckState.PULLING:
+		return
+	change_pluck_state(PluckState.NONE)
+	# Conditions may have changed during the pull (e.g. another gopher's aura).
+	if not is_grounded() or is_protected() or not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		return
+	_successfully_grabbed()
+
+
+func change_pluck_state(new_state: PluckState):
+	if pluck_state == new_state:
+		return
+	pluck_state = new_state
+	match new_state:
+		PluckState.NONE, PluckState.HOLDING:
+			drag_release_timer.stop()
+			pluck_progress_ring.hide()
+		PluckState.PULLING:
+			drag_release_timer.start()
+			# Ring around the cursor fills up as DragReleaseTimer runs.
+			pluck_progress_ring.show()

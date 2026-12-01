@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://bvtw5hlgdlt36" path="res://assets/gopher.png" id="2_7461y"]
 [ext_resource type="Shader" uid="uid://dd6d7u4uiunlh" path="res://core/effects/staff_glow.gdshader" id="3_glow"]
 [ext_resource type="Shader" uid="uid://bey5wh6n4xppk" path="res://core/effects/protection_bubble.gdshader" id="4_bubble"]
+[ext_resource type="Script" uid="uid://sl56wnaw5xys" path="res://ui/mouse_progress_ring/mouse_progress_ring.gd" id="5_ring"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(56, 125)
@@ -343,6 +344,18 @@ position = Vector2(9, -80)
 shape = SubResource("CircleShape2D_7d04f")
 debug_color = Color(0.58527976, 0.44314024, 0.57723707, 0.41960785)
 
+[node name="DragReleaseTimer" type="Timer" parent="." unique_id=1052928146]
+wait_time = 1.5
+one_shot = true
+
+[node name="PluckProgressRing" type="Node2D" parent="." unique_id=1468202931 node_paths=PackedStringArray("timer")]
+visible = false
+script = ExtResource("5_ring")
+timer = NodePath("../DragReleaseTimer")
+
 [connection signal="timeout" from="SpellCastTimer" to="." method="_on_spell_cast_timer_timeout"]
 [connection signal="body_entered" from="AuraField" to="." method="_on_aura_field_body_entered"]
 [connection signal="body_exited" from="AuraField" to="." method="_on_aura_field_body_exited"]
+[connection signal="mouse_entered" from="DragArea" to="." method="_on_drag_area_mouse_entered"]
+[connection signal="mouse_exited" from="DragArea" to="." method="_on_drag_area_mouse_exited"]
+[connection signal="timeout" from="DragReleaseTimer" to="." method="_on_drag_release_timer_timeout"]

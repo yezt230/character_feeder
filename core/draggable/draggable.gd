@@ -176,6 +176,28 @@ func _on_eaten():
 	pass
 
 
+## The player clicked it and it's allowed to be grabbed. By default it's
+## picked up right away; override to require more first (e.g. the Gopher must
+## be pulled out of its hole), then call _successfully_grabbed().
+## drag_offset already holds the clicked point, so the same spot ends up under
+## the cursor whenever the grab succeeds.
+func _evaluate_grab_conditions():
+	_successfully_grabbed()
+
+
+## Starts dragging (enters DRAGGING).
+func _successfully_grabbed():
+	if is_gone() or state == State.DRAGGING:
+		return
+	change_state(State.DRAGGING)
+
+
+## The left mouse button was released anywhere (before Draggable drops it,
+## if it was being dragged). Use it to cancel a grab that's still in progress.
+func _on_grab_released():
+	pass
+
+
 ## Extra per-class rule for whether the player may pick it up right now.
 ## (Protection is already checked by Draggable.)
 func can_be_grabbed() -> bool:
@@ -276,13 +298,15 @@ func _on_drag_area_input_event(_viewport, event, _shape_idx):
 		if is_protected() or not can_be_grabbed():
 			return
 
-		drag_offset = global_position - get_global_mouse_position()
-		change_state(State.DRAGGING)
+		# The click is used by this Draggable, even if the grab completes later.
 		get_viewport().set_input_as_handled()
+		drag_offset = global_position - get_global_mouse_position()
+		_evaluate_grab_conditions()
 
 
 func _input(event):
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+		_on_grab_released()
 		if state == State.DRAGGING:
 			change_state(State.FALLING)
 
