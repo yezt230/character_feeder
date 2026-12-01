@@ -3,6 +3,13 @@
 [ext_resource type="Script" uid="uid://d148dqa4n6ljh" path="res://core/enemy/gopher.gd" id="1_t83tf"]
 [ext_resource type="Texture2D" uid="uid://bvtw5hlgdlt36" path="res://assets/gopher.png" id="2_7461y"]
 [ext_resource type="Shader" uid="uid://dd6d7u4uiunlh" path="res://core/effects/staff_glow.gdshader" id="3_glow"]
+[ext_resource type="Shader" uid="uid://bey5wh6n4xppk" path="res://core/effects/protection_bubble.gdshader" id="4_bubble"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(56, 125)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hurtbox"]
+radius = 40.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_glow"]
 shader = ExtResource("3_glow")
@@ -221,17 +228,42 @@ _data = {
 &"summoning": SubResource("Animation_6cpp6")
 }
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bubble"]
+shader = ExtResource("4_bubble")
+shader_parameter/fill_color = Color(0.3, 1, 0.45, 0.18)
+shader_parameter/rim_color = Color(0.5, 1, 0.6, 0.75)
+shader_parameter/rim_width = 0.07
+shader_parameter/edge_softness = 0.03
+shader_parameter/shimmer_speed = 1.5
+shader_parameter/shimmer_strength = 0.35
+
 [sub_resource type="CircleShape2D" id="CircleShape2D_nxlau"]
 radius = 218.02065
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_7d04f"]
 radius = 111.15755
 
-[node name="Gopher" type="Node2D" unique_id=1612129465]
+[node name="Gopher" type="RigidBody2D" unique_id=1612129465]
+collision_layer = 8
+collision_mask = 33
+lock_rotation = true
 script = ExtResource("1_t83tf")
-ground_offset = null
-glow_fade_in_time = null
-glow_fade_out_time = null
+scale_with_depth = false
+spawn_grounded = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1318820476]
+position = Vector2(2, -58)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="EatenHurtbox" type="Area2D" parent="." unique_id=1097412653]
+collision_layer = 4
+collision_mask = 2
+input_pickable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EatenHurtbox" unique_id=1880354127]
+position = Vector2(0, -60)
+shape = SubResource("CircleShape2D_hurtbox")
+debug_color = Color(0.7176471, 0.42745098, 0.5882353, 0.41960785)
 
 [node name="HoleRearSprite" type="Sprite2D" parent="." unique_id=1709756848]
 position = Vector2(-5, -41)
@@ -280,6 +312,18 @@ hframes = 3
 vframes = 2
 frame = 2
 
+[node name="ProtectionBubble" type="Node2D" parent="." unique_id=1250186471]
+visible = false
+position = Vector2(0, -58)
+
+[node name="ColorRect" type="ColorRect" parent="ProtectionBubble" unique_id=1990537842]
+material = SubResource("ShaderMaterial_bubble")
+offset_left = -90.0
+offset_top = -90.0
+offset_right = 90.0
+offset_bottom = 90.0
+mouse_filter = 2
+
 [node name="AuraField" type="Area2D" parent="." unique_id=947176359]
 collision_layer = 64
 collision_mask = 8
@@ -289,9 +333,12 @@ position = Vector2(13, -53)
 shape = SubResource("CircleShape2D_nxlau")
 debug_color = Color(0.82024807, 0.36191627, 0.474176, 0.41960785)
 
-[node name="GrabArea" type="Area2D" parent="." unique_id=252022714]
+[node name="DragArea" type="Area2D" parent="." unique_id=252022714]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="GrabArea" unique_id=510228146]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DragArea" unique_id=510228146]
 position = Vector2(9, -80)
 shape = SubResource("CircleShape2D_7d04f")
 debug_color = Color(0.58527976, 0.44314024, 0.57723707, 0.41960785)
@@ -299,6 +346,3 @@ debug_color = Color(0.58527976, 0.44314024, 0.57723707, 0.41960785)
 [connection signal="timeout" from="SpellCastTimer" to="." method="_on_spell_cast_timer_timeout"]
 [connection signal="body_entered" from="AuraField" to="." method="_on_aura_field_body_entered"]
 [connection signal="body_exited" from="AuraField" to="." method="_on_aura_field_body_exited"]
-[connection signal="input_event" from="GrabArea" to="." method="_on_grab_area_input_event"]
-[connection signal="mouse_entered" from="GrabArea" to="." method="_on_grab_area_mouse_entered"]
-[connection signal="mouse_exited" from="GrabArea" to="." method="_on_grab_area_mouse_exited"]

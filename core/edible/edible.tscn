@@ -105,6 +105,7 @@ collision_layer = 8
 collision_mask = 33
 lock_rotation = true
 script = ExtResource("1_ycm2a")
+foot_offset = 66.0
 obstacle_slide_speed = 75.0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=170405809]
@@ -163,6 +164,3 @@ offset_top = -71.0
 offset_right = 74.0
 offset_bottom = -48.0
 text = "test"
-
-[connection signal="input_event" from="DragArea" to="." method="_on_drag_area_input_event"]
-[connection signal="area_entered" from="EatenHurtbox" to="." method="_on_eaten_hurtbox_area_entered"]

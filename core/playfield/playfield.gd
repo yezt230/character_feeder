@@ -6,6 +6,9 @@ extends Node2D
 ## (goals, spawning patterns, HUD) live in the mode scenes, never in here.
 
 signal edible_spawned(edible: Edible)
+## Any Draggable (Edible, Gopher, ...) was fed to the predator.
+signal draggable_eaten(draggable: Draggable)
+## An Edible was fed to the predator (also emits draggable_eaten).
 signal edible_eaten(edible: Edible)
 ## An edible reached its goal and left (e.g. the end of a Tower Defense path).
 signal edible_escaped(edible: Edible)
@@ -73,7 +76,6 @@ func spawn_edible(edible_scene: PackedScene, spawn_position: Vector2, setup := C
 	edible.global_position = spawn_position
 	if setup.is_valid():
 		setup.call(edible)
-	edible.eaten.connect(_on_edible_eaten.bind(edible))
 	edible.escaped.connect(_on_edible_escaped.bind(edible))
 	edible_layer.add_child(edible)
 	edible_spawned.emit(edible)
@@ -128,9 +130,19 @@ func get_neutral_depth() -> float:
 # INTERNALS
 # ----------------------------
 
-func _on_edible_eaten(edible: Edible):
+## Called by every Draggable when it enters the tree, so anything the player
+## can feed to the predator makes it gulp, however it was spawned.
+func register_draggable(draggable: Draggable):
+	var callback := _on_draggable_eaten.bind(draggable)
+	if not draggable.eaten.is_connected(callback):
+		draggable.eaten.connect(callback)
+
+
+func _on_draggable_eaten(draggable: Draggable):
 	predator.on_edible_eaten()
-	edible_eaten.emit(edible)
+	draggable_eaten.emit(draggable)
+	if draggable is Edible:
+		edible_eaten.emit(draggable)
 
 
 func _on_edible_escaped(edible: Edible):
