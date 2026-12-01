@@ -194,19 +194,27 @@ func set_staff_glow(on: bool):
 # ----------------------------
 
 # The hole sprites stay where the gopher came out of the ground, as scenery.
+# Once they're no longer the gopher's children, tree order can't keep the
+# gopher between them, so they get draw layers just around the gopher's depth
+# at the hole: rear one layer below, front one layer above.
 func _leave_hole_behind():
 	if _left_hole:
 		return
 	_left_hole = true
-	var hole_z := int(global_position.y + foot_offset)
-	for hole_name in ["HoleRearSprite", "HoleFrontSprite"]:
+	var hole_z := int(permanent_position.y + foot_offset)
+	var hole_layers := {"HoleRearSprite": hole_z - 1, "HoleFrontSprite": hole_z + 1}
+	for hole_name in hole_layers:
 		var hole := get_node_or_null(hole_name) as Node2D
 		if hole == null:
 			continue
 		hole.reparent(get_parent())
-		hole.z_index = hole_z
+		hole.z_index = hole_layers[hole_name]
 
 
 func poof_and_reposition():
 	global_position = permanent_position
+	# Sort at the hole's depth again (dragging set ground_y to the predator's
+	# depth line), so the gopher draws between the rear and front hole sprites.
+	ground_y = permanent_position.y + foot_offset
+	apply_depth_scale()
 	
