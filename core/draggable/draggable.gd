@@ -66,6 +66,12 @@ const DRAG_Z_INDEX: int = 4000
 ## instead of falling in from above to a random spot on the field.
 @export var spawn_grounded: bool = false
 
+@export_group("Eating")
+## Free the node when it's eaten. Turn off for things that come back
+## (e.g. a Gopher respawning): it's hidden and taken out of play instead,
+## until return_to_play() is called.
+@export var free_when_eaten: bool = true
+
 @export_group("Obstacles")
 ## Physics layers that count as solid obstacles (e.g. the predator's body).
 ## Falling Draggables collide with them through physics and slide off them.
@@ -171,8 +177,15 @@ func _ground_physics_process(_delta: float):
 	pass
 
 
-## It's being fed to the predator, just before `eaten` is emitted and it's freed.
+## It's being fed to the predator, just before `eaten` is emitted and it's
+## freed (or, with free_when_eaten off, hidden).
 func _on_eaten():
+	pass
+
+
+## It was brought back with return_to_play() (after being eaten with
+## free_when_eaten off). It's GROUNDED again; start its behaviour here.
+func _on_returned_to_play():
 	pass
 
 
@@ -235,6 +248,35 @@ func remove_from_play():
 	change_state(State.REMOVED)
 
 
+## Brings back something that was eaten with free_when_eaten off: shown again,
+## collisions and clicks restored, and put straight into GROUNDED at its
+## current position. Calls _on_returned_to_play() instead of _on_landed().
+func return_to_play():
+	if state != State.EATEN:
+		return
+	_set_in_play(true)
+	state = State.GROUNDED
+	freeze = true
+	linear_velocity = Vector2.ZERO
+	ground_y = get_feet_y()
+	apply_depth_scale()
+	_on_returned_to_play()
+	update_state_label()
+	state_changed.emit(state)
+
+
+# Hides it and switches off its body, eaten hurtbox and clicks (or back on).
+# Deferred, since being eaten happens during a physics callback.
+func _set_in_play(on: bool):
+	visible = on
+	if not on:
+		set_deferred("freeze", true)
+		linear_velocity = Vector2.ZERO
+	body_shape.set_deferred("disabled", not on)
+	hurtbox.set_deferred("monitoring", on)
+	drag_area.input_pickable = on
+
+
 func _enter_state(new_state: State):
 	match new_state:
 		State.GROUNDED:
@@ -265,7 +307,10 @@ func _enter_state(new_state: State):
 		State.EATEN:
 			_on_eaten()
 			eaten.emit()
-			queue_free()
+			if free_when_eaten:
+				queue_free()
+			else:
+				_set_in_play(false)
 
 		State.REMOVED:
 			queue_free()

@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://d148dqa4n6ljh" path="res://core/enemy/gopher.gd" id="1_t83tf"]
 [ext_resource type="Texture2D" uid="uid://bvtw5hlgdlt36" path="res://assets/gopher.png" id="2_7461y"]
 [ext_resource type="Shader" uid="uid://dd6d7u4uiunlh" path="res://core/effects/staff_glow.gdshader" id="3_glow"]
-[ext_resource type="Material" path="res://core/effects/reveal_material.tres" id="3_mun3j"]
+[ext_resource type="Material" uid="uid://b2egwdgicx0m1" path="res://core/effects/reveal_material.tres" id="3_mun3j"]
 [ext_resource type="Shader" uid="uid://bey5wh6n4xppk" path="res://core/effects/protection_bubble.gdshader" id="4_bubble"]
 [ext_resource type="Script" uid="uid://sl56wnaw5xys" path="res://ui/mouse_progress_ring/mouse_progress_ring.gd" id="5_ring"]
 [ext_resource type="Texture2D" uid="uid://30a06gtsb0us" path="res://assets/sweatdrop.png" id="6_sweat"]
@@ -394,6 +394,7 @@ lock_rotation = true
 script = ExtResource("1_t83tf")
 scale_with_depth = false
 spawn_grounded = true
+free_when_eaten = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1318820476]
 position = Vector2(2, -58)
@@ -560,22 +561,30 @@ position = Vector2(9, -80)
 shape = SubResource("CircleShape2D_7d04f")
 debug_color = Color(0.58527976, 0.44314024, 0.57723707, 0.41960785)
 
-[node name="DragReleaseTimer" type="Timer" parent="." unique_id=1052928146]
+[node name="Timers" type="Node" parent="." unique_id=1476730028]
+
+[node name="DragReleaseTimer" type="Timer" parent="Timers" unique_id=1052928146]
 wait_time = 1.5
+one_shot = true
+
+[node name="RespawnTimer" type="Timer" parent="Timers" unique_id=1282301671]
+wait_time = 3.0
 one_shot = true
 
 [node name="PluckProgressRing" type="Node2D" parent="." unique_id=1468202931 node_paths=PackedStringArray("timer")]
 visible = false
 script = ExtResource("5_ring")
-timer = NodePath("../DragReleaseTimer")
+timer = NodePath("../Timers/DragReleaseTimer")
 
 [node name="PluckAudio" type="AudioStreamPlayer2D" parent="." unique_id=2135352114]
 stream = ExtResource("7_6h3rg")
 volume_db = -1.0
 
+[connection signal="animation_finished" from="GopherAnimations" to="." method="_on_gopher_animations_animation_finished"]
 [connection signal="timeout" from="SpellCastTimer" to="." method="_on_spell_cast_timer_timeout"]
 [connection signal="body_entered" from="AuraField" to="." method="_on_aura_field_body_entered"]
 [connection signal="body_exited" from="AuraField" to="." method="_on_aura_field_body_exited"]
 [connection signal="mouse_entered" from="DragArea" to="." method="_on_drag_area_mouse_entered"]
 [connection signal="mouse_exited" from="DragArea" to="." method="_on_drag_area_mouse_exited"]
-[connection signal="timeout" from="DragReleaseTimer" to="." method="_on_drag_release_timer_timeout"]
+[connection signal="timeout" from="Timers/DragReleaseTimer" to="." method="_on_drag_release_timer_timeout"]
+[connection signal="timeout" from="Timers/RespawnTimer" to="." method="_on_respawn_timer_timeout"]

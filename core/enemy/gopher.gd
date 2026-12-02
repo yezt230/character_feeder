@@ -20,9 +20,13 @@ extends Draggable
 ## (mask: layer 4). It always tracks who is in range; protection is only
 ## applied while spellcasting.
 
+## His behaviour while on the ground.
 enum SpellState {
 	IDLE,
 	SPELLCASTING,
+	## Climbing back out of his hole after being eaten ("respawning"
+	## animation). Can't cast or be plucked; becomes IDLE when it finishes.
+	RESPAWNING,
 }
 
 ## Progress of the player pulling the gopher out of its hole.
@@ -43,7 +47,8 @@ enum PluckState {
 @onready var spell_cast_timer: Timer = $SpellCastTimer
 @onready var staff_glow: CanvasItem = $Sprite2D/StaffGlow
 @onready var hands_sprite : Sprite2D= $HandsOverHoleSprite
-@onready var drag_release_timer: Timer = $DragReleaseTimer
+@onready var drag_release_timer: Timer = $Timers/DragReleaseTimer
+@onready var respawn_timer: Timer = $Timers/RespawnTimer
 @onready var pluck_progress_ring: MouseProgressRing = $PluckProgressRing
 @onready var sweat_drops: Node2D = $SweatDrops
 @onready var beaver_sprite = $Sprite2D
@@ -98,6 +103,20 @@ func _on_landed():
 
 func _on_eaten():
 	_end_spell()
+	spell_cast_timer.stop()
+	change_pluck_state(PluckState.NONE)
+	# Draggable hides him (free_when_eaten is off); he comes back after
+	# RespawnTimer, climbing out of his hole.
+	respawn_timer.start()
+
+
+func _on_returned_to_play():
+	change_spell_state(SpellState.RESPAWNING)
+
+
+## Can't be plucked while climbing back out of his hole.
+func can_be_grabbed() -> bool:
+	return spell_state != SpellState.RESPAWNING
 
 
 # Label shows the most specific state: being pulled (HOLDING / PULLING),
@@ -147,6 +166,10 @@ func _enter_spell_state(new_state: SpellState):
 			gopher_animations.play("summoning")
 			set_staff_glow(true)
 			protect_all()
+		SpellState.RESPAWNING:
+			spell_cast_timer.stop()
+			_reset_sprite_transform()
+			gopher_animations.play("respawning")
 	update_state_label()
 
 
@@ -166,12 +189,29 @@ func _end_spell():
 
 
 func _on_spell_cast_timer_timeout():
-	if not is_grounded():
+	if not is_grounded() or spell_state == SpellState.RESPAWNING:
 		return
 	if spell_state == SpellState.IDLE:
 		change_spell_state(SpellState.SPELLCASTING)
 	else:
 		change_spell_state(SpellState.IDLE)
+
+
+# ----------------------------
+# RESPAWNING
+# ----------------------------
+
+func _on_respawn_timer_timeout():
+	# Back at his hole, then climb out.
+	poof_and_reposition()
+	return_to_play()
+
+
+func _on_gopher_animations_animation_finished(anim_name: StringName):
+	if anim_name == &"respawning" and spell_state == SpellState.RESPAWNING:
+		change_spell_state(SpellState.IDLE)
+		spell_cast_timer.paused = false
+		spell_cast_timer.start()
 
 
 # ----------------------------
