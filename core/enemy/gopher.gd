@@ -47,6 +47,7 @@ enum PluckState {
 @onready var pluck_progress_ring: MouseProgressRing = $PluckProgressRing
 @onready var sweat_drops: Node2D = $SweatDrops
 @onready var beaver_sprite = $Sprite2D
+@onready var pluck_audio = $PluckAudio
 
 var spell_state: SpellState = SpellState.IDLE
 var permanent_position : Vector2
@@ -318,6 +319,7 @@ func _exit_pluck_state(old_state: PluckState):
 			pluck_progress_ring.hide()
 			set_sweating(false)
 			hands_sprite.visible = false
+			pluck_audio.play()
 			# Pull abandoned while still in the hole: back to normal. (After a
 			# successful pluck he's already DRAGGING, so this is skipped.)
 			if is_grounded():

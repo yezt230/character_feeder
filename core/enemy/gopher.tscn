@@ -6,6 +6,7 @@
 [ext_resource type="Shader" uid="uid://bey5wh6n4xppk" path="res://core/effects/protection_bubble.gdshader" id="4_bubble"]
 [ext_resource type="Script" uid="uid://sl56wnaw5xys" path="res://ui/mouse_progress_ring/mouse_progress_ring.gd" id="5_ring"]
 [ext_resource type="Texture2D" uid="uid://30a06gtsb0us" path="res://assets/sweatdrop.png" id="6_sweat"]
+[ext_resource type="AudioStream" uid="uid://cutxugv8krikk" path="res://sounds/pop.mp3" id="7_6h3rg"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(56, 125)
@@ -487,6 +488,10 @@ one_shot = true
 visible = false
 script = ExtResource("5_ring")
 timer = NodePath("../DragReleaseTimer")
+
+[node name="PluckAudio" type="AudioStreamPlayer2D" parent="." unique_id=2135352114]
+stream = ExtResource("7_6h3rg")
+volume_db = -2.035
 
 [connection signal="timeout" from="SpellCastTimer" to="." method="_on_spell_cast_timer_timeout"]
 [connection signal="body_entered" from="AuraField" to="." method="_on_aura_field_body_entered"]
