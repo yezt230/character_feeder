@@ -45,6 +45,7 @@ enum PluckState {
 @onready var hands_sprite : Sprite2D= $HandsOverHoleSprite
 @onready var drag_release_timer: Timer = $DragReleaseTimer
 @onready var pluck_progress_ring: MouseProgressRing = $PluckProgressRing
+@onready var sweat_drops: Node2D = $SweatDrops
 @onready var beaver_sprite = $Sprite2D
 
 var spell_state: SpellState = SpellState.IDLE
@@ -306,6 +307,7 @@ func _enter_pluck_state(new_state: PluckState):
 			drag_release_timer.start()
 			# Ring around the cursor fills up as DragReleaseTimer runs.
 			pluck_progress_ring.show()
+			set_sweating(true)
 	update_state_label()
 
 
@@ -314,11 +316,25 @@ func _exit_pluck_state(old_state: PluckState):
 		PluckState.PULLING:
 			drag_release_timer.stop()
 			pluck_progress_ring.hide()
+			set_sweating(false)
 			hands_sprite.visible = false
 			# Pull abandoned while still in the hole: back to normal. (After a
 			# successful pluck he's already DRAGGING, so this is skipped.)
 			if is_grounded():
 				_resume_after_pull()
+
+
+# Cartoon sweat drops off the top-left of his head while being pulled on.
+# SweatDrops holds one CPUParticles2D per drop (up, up-left, left), so the
+# three are always spread evenly across the arc; each emits one drop per
+# second, and restarting them together keeps them in sync.
+# Stopping lets drops already in the air finish fading out.
+func set_sweating(on: bool):
+	for emitter in sweat_drops.get_children():
+		if emitter is CPUParticles2D or emitter is GPUParticles2D:
+			if on:
+				emitter.restart()
+			emitter.emitting = on
 
 
 # Restarts the spell cycle from IDLE after a pull that didn't succeed.

@@ -5,6 +5,7 @@
 [ext_resource type="Shader" uid="uid://dd6d7u4uiunlh" path="res://core/effects/staff_glow.gdshader" id="3_glow"]
 [ext_resource type="Shader" uid="uid://bey5wh6n4xppk" path="res://core/effects/protection_bubble.gdshader" id="4_bubble"]
 [ext_resource type="Script" uid="uid://sl56wnaw5xys" path="res://ui/mouse_progress_ring/mouse_progress_ring.gd" id="5_ring"]
+[ext_resource type="Texture2D" uid="uid://30a06gtsb0us" path="res://assets/sweatdrop.png" id="6_sweat"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(56, 125)
@@ -271,6 +272,26 @@ _data = {
 &"summoning": SubResource("Animation_6cpp6")
 }
 
+[sub_resource type="Gradient" id="Gradient_sweat_fade"]
+offsets = PackedFloat32Array(0.44971263, 0.77729887, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_sweat_fade"]
+gradient = SubResource("Gradient_sweat_fade")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_nxlau"]
+particle_flag_disable_z = true
+angle_min = -12.0
+angle_max = 12.0
+velocity_pivot = Vector3(-7.325, -9.225, 0)
+direction = Vector3(-8.7, -20.82, 0)
+spread = 15.0
+initial_velocity_min = 88.78
+initial_velocity_max = 147.69
+gravity = Vector3(0, 98, 0)
+scale_min = 0.5
+color_ramp = SubResource("GradientTexture1D_sweat_fade")
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bubble"]
 shader = ExtResource("4_bubble")
 shader_parameter/fill_color = Color(0.3, 1, 0.45, 0.18)
@@ -362,6 +383,70 @@ texture = ExtResource("2_7461y")
 hframes = 4
 vframes = 2
 frame = 3
+
+[node name="SweatDrops" type="Node2D" parent="." unique_id=1623518840]
+position = Vector2(-43, -129)
+
+[node name="DropUp" type="CPUParticles2D" parent="SweatDrops" unique_id=1311940516]
+visible = false
+emitting = false
+amount = 1
+texture = ExtResource("6_sweat")
+lifetime = 0.6
+explosiveness = 1.0
+direction = Vector2(0, -1)
+spread = 8.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 70.0
+initial_velocity_max = 90.0
+damping_min = 70.0
+damping_max = 80.0
+scale_amount_min = 0.5
+color_ramp = SubResource("Gradient_sweat_fade")
+
+[node name="DropUpLeft" type="CPUParticles2D" parent="SweatDrops" unique_id=1740237095]
+visible = false
+emitting = false
+amount = 1
+texture = ExtResource("6_sweat")
+lifetime = 0.6
+explosiveness = 1.0
+direction = Vector2(-0.7071068, -0.7071068)
+spread = 8.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 70.0
+initial_velocity_max = 90.0
+damping_min = 70.0
+damping_max = 80.0
+scale_amount_min = 0.5
+color_ramp = SubResource("Gradient_sweat_fade")
+
+[node name="DropLeft" type="CPUParticles2D" parent="SweatDrops" unique_id=1093688203]
+visible = false
+emitting = false
+amount = 1
+texture = ExtResource("6_sweat")
+lifetime = 0.6
+explosiveness = 1.0
+direction = Vector2(-1, 0)
+spread = 8.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 70.0
+initial_velocity_max = 90.0
+damping_min = 70.0
+damping_max = 80.0
+scale_amount_min = 0.5
+color_ramp = SubResource("Gradient_sweat_fade")
+
+[node name="SweatDropsGPUParticles2D" type="GPUParticles2D" parent="SweatDrops" unique_id=452908345]
+position = Vector2(6, 16)
+emitting = false
+amount = 3
+texture = ExtResource("6_sweat")
+lifetime = 0.6
+explosiveness = 1.0
+trail_lifetime = 1.0
+process_material = SubResource("ParticleProcessMaterial_nxlau")
 
 [node name="ProtectionBubble" type="Node2D" parent="." unique_id=1250186471]
 visible = false
