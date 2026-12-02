@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://d148dqa4n6ljh" path="res://core/enemy/gopher.gd" id="1_t83tf"]
 [ext_resource type="Texture2D" uid="uid://bvtw5hlgdlt36" path="res://assets/gopher.png" id="2_7461y"]
 [ext_resource type="Shader" uid="uid://dd6d7u4uiunlh" path="res://core/effects/staff_glow.gdshader" id="3_glow"]
+[ext_resource type="Material" path="res://core/effects/reveal_material.tres" id="3_mun3j"]
 [ext_resource type="Shader" uid="uid://bey5wh6n4xppk" path="res://core/effects/protection_bubble.gdshader" id="4_bubble"]
 [ext_resource type="Script" uid="uid://sl56wnaw5xys" path="res://ui/mouse_progress_ring/mouse_progress_ring.gd" id="5_ring"]
 [ext_resource type="Texture2D" uid="uid://30a06gtsb0us" path="res://assets/sweatdrop.png" id="6_sweat"]
@@ -97,6 +98,18 @@ tracks/5/keys = {
 "update": 1,
 "values": [-40.0]
 }
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Sprite2D:material:shader_parameter/reveal_enabled")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
 
 [sub_resource type="Animation" id="Animation_4k8vw"]
 resource_name = "dragging"
@@ -166,6 +179,71 @@ tracks/3/keys = {
 "transitions": PackedFloat32Array(1),
 "update": 0,
 "values": [-8.0]
+}
+
+[sub_resource type="Animation" id="Animation_6h3rg"]
+resource_name = "respawning"
+length = 0.8
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [7]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:scale")
+tracks/1/interp = 2
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sprite2D:position:y")
+tracks/2/interp = 2
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.6, 0.8),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [0.0, -110.0, -90.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Sprite2D:position:x")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [-12.0]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Sprite2D:material:shader_parameter/reveal_enabled")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.8),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
 }
 
 [sub_resource type="Animation" id="Animation_gotn5"]
@@ -269,6 +347,7 @@ _data = {
 &"RESET": SubResource("Animation_7461y"),
 &"dragging": SubResource("Animation_4k8vw"),
 &"idle": SubResource("Animation_so3xg"),
+&"respawning": SubResource("Animation_6h3rg"),
 &"struggling": SubResource("Animation_gotn5"),
 &"summoning": SubResource("Animation_6cpp6")
 }
@@ -338,6 +417,7 @@ vframes = 2
 frame = 4
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=978321968]
+material = ExtResource("3_mun3j")
 texture = ExtResource("2_7461y")
 hframes = 4
 vframes = 2
@@ -356,7 +436,7 @@ mouse_filter = 2
 
 [node name="GopherAnimations" type="AnimationPlayer" parent="." unique_id=1517620846]
 libraries/ = SubResource("AnimationLibrary_6cpp6")
-autoplay = &"idle"
+autoplay = &"respawning"
 
 [node name="SpellCastTimer" type="Timer" parent="." unique_id=730379105]
 wait_time = 2.0
@@ -491,7 +571,7 @@ timer = NodePath("../DragReleaseTimer")
 
 [node name="PluckAudio" type="AudioStreamPlayer2D" parent="." unique_id=2135352114]
 stream = ExtResource("7_6h3rg")
-volume_db = -2.035
+volume_db = -1.0
 
 [connection signal="timeout" from="SpellCastTimer" to="." method="_on_spell_cast_timer_timeout"]
 [connection signal="body_entered" from="AuraField" to="." method="_on_aura_field_body_entered"]

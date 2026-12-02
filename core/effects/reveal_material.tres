@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://b2egwdgicx0m1"]
+
+[ext_resource type="Shader" uid="uid://dkhebfyyblm20" path="res://core/effects/reveal.gdshader" id="1_reveal"]
+
+[resource]
+resource_local_to_scene = true
+shader = ExtResource("1_reveal")
+shader_parameter/reveal_enabled = false
+shader_parameter/reveal_line = -15.0
+shader_parameter/reveal_origin_y = 0.0
+shader_parameter/reveal_edge_softness = 1.0

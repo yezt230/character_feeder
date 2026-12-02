@@ -114,6 +114,18 @@ func _exit_tree():
 	unprotect_all()
 
 
+func _process(_delta):
+	_update_reveal_origin()
+
+
+# The reveal shader (core/effects/reveal.gdshader) on the sprite measures its
+# cut line from the gopher's origin, i.e. his hole. Keep it told where that is.
+func _update_reveal_origin():
+	var reveal_material := beaver_sprite.material as ShaderMaterial
+	if reveal_material != null:
+		reveal_material.set_shader_parameter("reveal_origin_y", global_position.y)
+
+
 # ----------------------------
 # SPELL STATE MACHINE
 # ----------------------------
