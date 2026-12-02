@@ -568,7 +568,7 @@ wait_time = 1.5
 one_shot = true
 
 [node name="RespawnTimer" type="Timer" parent="Timers" unique_id=1282301671]
-wait_time = 3.0
+wait_time = 6.0
 one_shot = true
 
 [node name="PluckProgressRing" type="Node2D" parent="." unique_id=1468202931 node_paths=PackedStringArray("timer")]
