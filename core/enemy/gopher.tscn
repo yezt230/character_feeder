@@ -96,6 +96,22 @@ tracks/5/keys = {
 "values": [-40.0]
 }
 
+[sub_resource type="Animation" id="Animation_4k8vw"]
+resource_name = "dragging"
+step = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [6]
+}
+
 [sub_resource type="Animation" id="Animation_so3xg"]
 resource_name = "idle"
 length = 1.5
@@ -165,31 +181,43 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [4]
+"values": [2]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
-tracks/1/enabled = false
+tracks/1/enabled = true
 tracks/1/path = NodePath("Sprite2D:scale")
-tracks/1/interp = 1
+tracks/1/interp = 2
 tracks/1/loop_wrap = true
 tracks/1/keys = {
 "times": PackedFloat32Array(0, 0.4, 0.6, 1.2, 1.4, 1.8, 2),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(1, 1), Vector2(1, 0.8), Vector2(1, 1), Vector2(1, 1), Vector2(1, 1), Vector2(1, 1), Vector2(1, 1)]
+"values": [Vector2(1, 1), Vector2(1, 0.85), Vector2(1, 1), Vector2(1, 0.85), Vector2(1, 1), Vector2(1, 0.85), Vector2(1, 1)]
 }
 tracks/2/type = "value"
 tracks/2/imported = false
 tracks/2/enabled = true
 tracks/2/path = NodePath("Sprite2D:position:y")
-tracks/2/interp = 1
+tracks/2/interp = 2
 tracks/2/loop_wrap = true
 tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.4, 0.6, 1.2, 1.4, 1.8, 2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [-90.0, -78.0, -90.0, -78.0, -90.0, -78.0, -90.0]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Sprite2D:position:x")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [-20.0]
+"values": [-12.0]
 }
 
 [sub_resource type="Animation" id="Animation_6cpp6"]
@@ -237,6 +265,7 @@ tracks/2/keys = {
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_6cpp6"]
 _data = {
 &"RESET": SubResource("Animation_7461y"),
+&"dragging": SubResource("Animation_4k8vw"),
 &"idle": SubResource("Animation_so3xg"),
 &"struggling": SubResource("Animation_gotn5"),
 &"summoning": SubResource("Animation_6cpp6")
@@ -282,13 +311,13 @@ debug_color = Color(0.7176471, 0.42745098, 0.5882353, 0.41960785)
 [node name="HoleRearSprite" type="Sprite2D" parent="." unique_id=1709756848]
 position = Vector2(-5, -41)
 texture = ExtResource("2_7461y")
-hframes = 3
+hframes = 4
 vframes = 2
-frame = 3
+frame = 4
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=978321968]
 texture = ExtResource("2_7461y")
-hframes = 3
+hframes = 4
 vframes = 2
 
 [node name="StaffGlow" type="Node2D" parent="Sprite2D" unique_id=1923311845]
@@ -320,18 +349,19 @@ theme_override_font_sizes/font_size = 24
 text = "text"
 
 [node name="HoleFrontSprite" type="Sprite2D" parent="." unique_id=1847908980]
-position = Vector2(-6, -100)
+position = Vector2(4, -32)
 texture = ExtResource("2_7461y")
-hframes = 3
-vframes = 2
-frame = 2
-
-[node name="HandsOverHoleSprite" type="Sprite2D" parent="." unique_id=1070903426]
-position = Vector2(-2, -32)
-texture = ExtResource("2_7461y")
-hframes = 3
+hframes = 4
 vframes = 2
 frame = 5
+
+[node name="HandsOverHoleSprite" type="Sprite2D" parent="." unique_id=1070903426]
+visible = false
+position = Vector2(-2, -32)
+texture = ExtResource("2_7461y")
+hframes = 4
+vframes = 2
+frame = 3
 
 [node name="ProtectionBubble" type="Node2D" parent="." unique_id=1250186471]
 visible = false

@@ -76,12 +76,13 @@ func _on_grabbed():
 	spell_cast_timer.stop()
 	_end_spell()
 	_leave_hole_behind()
-
+	_reset_sprite_transform()
+	gopher_animations.play("dragging")
 
 
 func _on_falling():
 	_reset_sprite_transform()
-	gopher_animations.play("struggling")
+	gopher_animations.play("dragging")
 
 
 func _on_landed():
