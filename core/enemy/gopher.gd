@@ -42,6 +42,7 @@ enum PluckState {
 @onready var gopher_animations: AnimationPlayer = $GopherAnimations
 @onready var spell_cast_timer: Timer = $SpellCastTimer
 @onready var staff_glow: CanvasItem = $Sprite2D/StaffGlow
+@onready var hands_sprite : Sprite2D= $HandsOverHoleSprite
 @onready var drag_release_timer: Timer = $DragReleaseTimer
 @onready var pluck_progress_ring: MouseProgressRing = $PluckProgressRing
 @onready var beaver_sprite = $Sprite2D
@@ -75,10 +76,11 @@ func _on_grabbed():
 	spell_cast_timer.stop()
 	_end_spell()
 	_leave_hole_behind()
-	gopher_animations.play("struggling")
+
 
 
 func _on_falling():
+	_reset_sprite_transform()
 	gopher_animations.play("struggling")
 
 
@@ -86,6 +88,7 @@ func _on_landed():
 	# Always restart the spell cycle from IDLE.
 	spell_state = SpellState.IDLE
 	_enter_spell_state(spell_state)
+	spell_cast_timer.paused = false
 	spell_cast_timer.start()
 	poof_and_reposition()
 
@@ -94,7 +97,11 @@ func _on_eaten():
 	_end_spell()
 
 
+# Label shows the most specific state: being pulled (HOLDING / PULLING),
+# then the spell state on the ground, then Draggable's (DRAGGING, FALLING...).
 func get_state_text() -> String:
+	if pluck_state != PluckState.NONE:
+		return PluckState.keys()[pluck_state]
 	if is_grounded():
 		return SpellState.keys()[spell_state]
 	return super()
@@ -119,9 +126,8 @@ func change_spell_state(new_state: SpellState):
 func _enter_spell_state(new_state: SpellState):
 	match new_state:
 		SpellState.IDLE:
+			_reset_sprite_transform()
 			gopher_animations.play("idle")
-			beaver_sprite.scale = reset_scale
-			beaver_sprite.skew = reset_skew
 		SpellState.SPELLCASTING:
 			gopher_animations.play("summoning")
 			set_staff_glow(true)
@@ -270,22 +276,60 @@ func _on_drag_area_mouse_entered():
 func _on_drag_release_timer_timeout():
 	if pluck_state != PluckState.PULLING:
 		return
-	change_pluck_state(PluckState.NONE)
 	# Conditions may have changed during the pull (e.g. another gopher's aura).
-	if not is_grounded() or is_protected() or not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		return
-	_successfully_grabbed()
+	if is_grounded() and not is_protected() and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		# Plucked: start dragging first, so leaving PULLING doesn't resume the
+		# ground behaviour (he keeps struggling while carried).
+		_successfully_grabbed()
+	change_pluck_state(PluckState.NONE)
 
 
 func change_pluck_state(new_state: PluckState):
 	if pluck_state == new_state:
 		return
+	_exit_pluck_state(pluck_state)
 	pluck_state = new_state
+	_enter_pluck_state(pluck_state)
+
+
+func _enter_pluck_state(new_state: PluckState):
 	match new_state:
-		PluckState.NONE, PluckState.HOLDING:
-			drag_release_timer.stop()
-			pluck_progress_ring.hide()
 		PluckState.PULLING:
+			# He can't cast while being pulled on: end any spell and hold the
+			# spell timer so it can't switch the animation mid-pull.
+			spell_cast_timer.paused = true
+			_end_spell()
+			_reset_sprite_transform()
+			gopher_animations.play("struggling")
+			hands_sprite.visible = true
 			drag_release_timer.start()
 			# Ring around the cursor fills up as DragReleaseTimer runs.
 			pluck_progress_ring.show()
+	update_state_label()
+
+
+func _exit_pluck_state(old_state: PluckState):
+	match old_state:
+		PluckState.PULLING:
+			drag_release_timer.stop()
+			pluck_progress_ring.hide()
+			hands_sprite.visible = false
+			# Pull abandoned while still in the hole: back to normal. (After a
+			# successful pluck he's already DRAGGING, so this is skipped.)
+			if is_grounded():
+				_resume_after_pull()
+
+
+# Restarts the spell cycle from IDLE after a pull that didn't succeed.
+func _resume_after_pull():
+	spell_state = SpellState.IDLE
+	_enter_spell_state(spell_state)
+	spell_cast_timer.paused = false
+	spell_cast_timer.start()
+
+
+# Undo scale/skew left on the sprite by the idle (squash) and summoning (sway)
+# animations, for animations that don't key them (e.g. "struggling").
+func _reset_sprite_transform():
+	beaver_sprite.scale = reset_scale
+	beaver_sprite.skew = reset_skew
